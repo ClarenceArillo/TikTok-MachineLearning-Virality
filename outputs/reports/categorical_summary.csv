@@ -1,0 +1,10 @@
+column,unique_values,most_common_value,most_common_count
+post_id,29999,IG0000001,1
+account_type,2,creator,20944
+media_type,3,image,11927
+content_category,10,Photography,3035
+traffic_source,6,Home Feed,5069
+post_datetime,8475,2025-02-06 14:00:00,13
+post_date,366,2025-02-26,110
+day_of_week,7,Thursday,4351
+performance_bucket_label,4,high,7500
