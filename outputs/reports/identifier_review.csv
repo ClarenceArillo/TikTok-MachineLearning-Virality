@@ -1,0 +1,9 @@
+column,non_null_count,unique_count,null_count
+id,1000000,998590,0
+user_id,1000000,423016,0
+music_id,998993,640156,1007
+poi_id,1000000,75587,0
+father_poi_id,371317,6828,628683
+playlist_id,145417,64857,854583
+diversification_id,922804,90,77196
+duet_info_duet_from_id,998123,1099,1877
