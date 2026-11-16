@@ -1,0 +1,9 @@
+*
+!requirements.txt
+!src/
+!src/**
+!web/
+!web/**
+!models/
+!models/virality.joblib
+**/__pycache__/

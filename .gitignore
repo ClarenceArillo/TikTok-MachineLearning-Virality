@@ -1,2 +1,14 @@
 # Datasets
 dataset/*.parquet
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.env
+models/*.joblib
+models/*.tmp
+outputs/run/test_predictions.csv
+outputs/run/errors.csv
+outputs/executed/
+*.egg-info/
+.ruff_cache/

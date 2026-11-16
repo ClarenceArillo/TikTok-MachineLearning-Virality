@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore TikTok metadata predictions and compare observed reach against a historical benchmark for video age.">
+  <title>Reach Lab · TikTok performance research</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a href="/" class="brand"><span class="brand-icon">R</span> Reach Lab<span class="beta">RESEARCH</span></a>
+    <p class="nav-label">WORKSPACE</p>
+    <nav aria-label="Workspace">
+      <button class="nav-button active" data-tab="predict" aria-current="page"><span aria-hidden="true">↗</span> Pre-publish estimate</button>
+      <button class="nav-button" data-tab="benchmark"><span aria-hidden="true">◎</span> Check performance</button>
+      <button class="nav-button" data-tab="evidence"><span aria-hidden="true">▥</span> Model evidence</button>
+    </nav>
+    <div class="sidebar-note"><span class="small-dot"></span> A benchmark, with context.<p>Views are compared with videos observed at a similar age. Every estimate has limits.</p></div>
+    <a class="api-link" href="/docs" target="_blank" rel="noopener">API documentation ↗</a>
+  </aside>
+  <main>
+    <header class="topbar"><span>WORKSPACE <span class="slash">/</span> PERFORMANCE STUDIO</span><span id="status" class="status">Connecting to model…</span></header>
+    <section class="page-heading"><div class="eyebrow">TIKTOK PERFORMANCE RESEARCH</div><h1>A fairer view of performance.</h1><p>Explore a draft’s metadata, or see how a published video compares with its historical age group.</p></section>
+    <div id="service-error" class="notice error hidden" role="alert"></div>
+    <div class="context-strip"><span class="context-icon" aria-hidden="true">i</span><div><strong>Context comes first.</strong> This model estimates unusual observed reach for video age. It has no follower counts or growth history, and does not watch or listen to videos.</div></div>
+    <details class="connection"><summary>API connection settings</summary><label for="api-key">API key, if configured on your server</label><input id="api-key" type="password" autocomplete="off" placeholder="Kept in this page’s memory only"></details>
+
+    <section id="tab-predict" class="tab-panel">
+      <div class="section-title"><div><span class="step">01 / BEFORE YOU POST</span><h2>Start with your video’s details</h2></div><span class="pill">Metadata estimate</span></div>
+      <div class="workspace-grid">
+        <form id="predict-form" class="card">
+          <div class="card-header"><h3>Publication details</h3><button type="button" id="example" class="text-button">Load an example ↗</button></div>
+          <div class="form-grid"><label>Video duration <span>seconds</span><input name="duration" type="number" min="1" max="3600" step="1" value="30" required></label><label>Scheduled posting time <span>your local time</span><input name="scheduled_at" type="datetime-local" required></label></div>
+          <label>Caption<textarea name="caption" maxlength="10000" rows="4" placeholder="Add the caption you plan to publish…"></textarea></label>
+          <label>Challenges or hashtags <span>comma separated</span><input name="challenges" maxlength="5000" placeholder="cooking, recipe, quickdinner"></label>
+          <div class="form-divider"></div>
+          <h4>Optional context</h4><p class="field-help">Leave unknown details blank. Tagged places describe location, not your video’s topic.</p>
+          <div class="form-grid"><label>Audio duration <span>seconds</span><input name="music_duration" type="number" min="1" max="7200" placeholder="Unknown"></label><label>Audio source<select name="music_original"><option value="unknown">Unknown</option><option value="original">Original audio</option><option value="licensed">Reused / licensed audio</option></select></label></div>
+          <div class="form-grid"><label>Tagged place category<input name="poi_category" maxlength="120" placeholder="e.g. Food and Drink"></label><label>Broad place type<input name="poi_type" maxlength="120" placeholder="Unknown"></label></div>
+          <button class="primary" type="submit">Estimate historical potential <span aria-hidden="true">↗</span></button>
+          <p class="privacy-note">Inputs are processed in memory. This app does not save your caption.</p>
+        </form>
+        <aside class="results-column"><div id="predict-result" class="card result-card" aria-live="polite"><div class="empty-icon" aria-hidden="true">↗</div><span class="eyebrow">YOUR ESTIMATE</span><h3>Put the details in perspective.</h3><p>Submit the form to see an estimate for the model’s historical, age-adjusted outcome.</p><div class="result-footnote">A score does not guarantee future views.</div></div><div class="method-note"><h4>What does the score mean?</h4><p>The estimated probability of exceeding a training-derived 95th-percentile view cutoff for snapshot age. It is calibrated on historical validation data.</p><a href="#evidence" id="evidence-link">See the model’s evidence →</a></div></aside>
+      </div>
+    </section>
+
+    <section id="tab-benchmark" class="tab-panel hidden">
+      <div class="section-title"><div><span class="step">02 / AFTER YOU POST</span><h2>How did your video perform?</h2></div><span class="pill">Observed comparison</span></div>
+      <div class="workspace-grid"><form id="benchmark-form" class="card"><h3>Your snapshot</h3><p class="field-help">Enter views and age measured at the same moment. This check uses actual outcomes.</p><div class="form-grid"><label>Views<input type="number" name="views" min="0" max="1000000000000" value="10000" required></label><label>Video age <span>days since posting</span><input type="number" name="age_days" min="0" max="10000" step="any" value="10" required></label></div><h4>Engagement counts <span>optional</span></h4><div class="form-grid"><label>Likes<input name="likes" type="number" min="0" max="1000000000000"></label><label>Comments<input name="comments" type="number" min="0" max="1000000000000"></label><label>Shares<input name="shares" type="number" min="0" max="1000000000000"></label><label>Saves<input name="saves" type="number" min="0" max="1000000000000"></label></div><button class="primary" type="submit">Compare with historical cohort <span aria-hidden="true">→</span></button></form><div id="benchmark-result" class="card result-card" aria-live="polite"><div class="empty-icon" aria-hidden="true">◎</div><span class="eyebrow">OBSERVED REACH</span><h3>Compare like with like.</h3><p>A video observed after one day and a video observed after a year use different age benchmarks. Unsupported cohorts return no verdict.</p></div></div>
+    </section>
+
+    <section id="tab-evidence" class="tab-panel hidden"><div class="section-title"><div><span class="step">03 / KNOW THE LIMITS</span><h2>Evidence behind the estimate</h2></div><span class="pill">Held-out results</span></div><div id="evidence-content" class="card"><p>Waiting for model evidence…</p></div></section>
+    <footer>REACH LAB <span>Historical data. Measured uncertainty. No promises of virality.</span></footer>
+  </main>
+</body>
+</html>

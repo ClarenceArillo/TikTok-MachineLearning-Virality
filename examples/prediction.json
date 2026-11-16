@@ -1,0 +1,10 @@
+{
+  "duration": 30,
+  "caption": "A quick recipe for busy evenings. What would you add?",
+  "challenges": ["cooking", "recipe"],
+  "scheduled_at": "2026-11-16T18:00:00+08:00",
+  "music_duration": 45,
+  "music_original": "original",
+  "poi_category": "Food and Drink",
+  "poi_type": null
+}

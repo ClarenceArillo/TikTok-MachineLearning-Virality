@@ -1,0 +1,40 @@
+{
+  "run_id": "7430e783df12",
+  "artifact_checksum": "passed",
+  "real_model_api_examples": "passed",
+  "api_target": "http://127.0.0.1:18080",
+  "notebooks": [
+    {
+      "notebook": "01_data_understanding.ipynb",
+      "executed_code_cells": 4,
+      "errors": 0
+    },
+    {
+      "notebook": "02_eda.ipynb",
+      "executed_code_cells": 5,
+      "errors": 0
+    },
+    {
+      "notebook": "03_model_preparation.ipynb",
+      "executed_code_cells": 4,
+      "errors": 0
+    },
+    {
+      "notebook": "04_model_training.ipynb",
+      "executed_code_cells": 4,
+      "errors": 0
+    },
+    {
+      "notebook": "05_model_evaluation.ipynb",
+      "executed_code_cells": 4,
+      "errors": 0
+    },
+    {
+      "notebook": "06_software_and_deployment.ipynb",
+      "executed_code_cells": 4,
+      "errors": 0
+    }
+  ],
+  "browser_visual_check": "Not performed by this script; requires separate browser verification",
+  "docker_build_and_run": "Not performed by this script; requires separate Docker build/run verification"
+}

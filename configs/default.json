@@ -1,0 +1,11 @@
+{
+  "dataset": "dataset/train-00000-of-00010.parquet",
+  "output": "outputs/run",
+  "model": "models/virality.joblib",
+  "validation_start": "2025-05-01T00:00:00Z",
+  "test_start": "2025-06-01T00:00:00Z",
+  "percentile": 0.95,
+  "minimum_cohort": 1000,
+  "seed": 42,
+  "max_training_rows": null
+}

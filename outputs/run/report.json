@@ -1,0 +1,329 @@
+{
+  "artifact_schema": 1,
+  "run_id": "7430e783df12",
+  "created_utc": "2026-11-16T04:31:40.181961+00:00",
+  "selected_model": "random_forest",
+  "decision_threshold": 0.0857979724908557,
+  "config": {
+    "dataset": "dataset/train-00000-of-00010.parquet",
+    "output": "outputs/run",
+    "model": "models/virality.joblib",
+    "validation_start": "2025-05-01T00:00:00Z",
+    "test_start": "2025-06-01T00:00:00Z",
+    "percentile": 0.95,
+    "minimum_cohort": 1000,
+    "seed": 42,
+    "max_training_rows": null
+  },
+  "versions": {
+    "scikit-learn": "1.9.0",
+    "pandas": "3.0.3",
+    "numpy": "2.5.1",
+    "pyarrow": "23.0.1",
+    "joblib": "1.5.3"
+  },
+  "feature_fields": [
+    "create_time",
+    "duration",
+    "desc",
+    "challenges",
+    "music_duration",
+    "music_original",
+    "poi_category",
+    "poi_tt_type_name_super"
+  ],
+  "engineered_features": [
+    "duration",
+    "music_duration",
+    "hour_sin",
+    "hour_cos",
+    "weekday_sin",
+    "weekday_cos",
+    "month",
+    "desc_missing",
+    "caption_characters",
+    "caption_words",
+    "caption_questions",
+    "caption_mentions",
+    "caption_has_url",
+    "challenge_count",
+    "music_original",
+    "poi_category",
+    "poi_tt_type_name_super"
+  ],
+  "dataset_sha256": "d0cdf39e55c6104c9b6d1eafcb280ee0ec73f1d9441ffeb0be6c8e71c9d810d3",
+  "dataset_bytes": 962958914,
+  "raw_rows": 1000000,
+  "raw_unique_posts": 998590,
+  "invalid_rows": 0,
+  "fitted_rows": 229665,
+  "coverage": [
+    {
+      "split": "train",
+      "eligible_rows": 229665,
+      "labeled_rows": 229665,
+      "coverage": 1.0,
+      "positive_rate": 0.05001632813010254,
+      "first_published": "2021-11-29 08:16:16+00:00",
+      "last_published": "2025-04-30 14:48:53+00:00",
+      "latest_label_available": "2025-04-30 23:59:39.846070+00:00"
+    },
+    {
+      "split": "validation",
+      "eligible_rows": 29633,
+      "labeled_rows": 29633,
+      "coverage": 1.0,
+      "positive_rate": 0.04781831066716161,
+      "first_published": "2025-05-01 00:00:50+00:00",
+      "last_published": "2025-05-31 16:24:08+00:00",
+      "latest_label_available": "2025-05-31 23:59:16.256794+00:00"
+    },
+    {
+      "split": "test",
+      "eligible_rows": 33237,
+      "labeled_rows": 33237,
+      "coverage": 1.0,
+      "positive_rate": 0.08653007190781357,
+      "first_published": "2025-06-01 00:00:14+00:00",
+      "last_published": "2025-06-22 02:39:26+00:00",
+      "latest_label_available": "2025-07-03 03:24:19.469191+00:00"
+    }
+  ],
+  "comparison": [
+    {
+      "model": "prevalence",
+      "rows": 14817,
+      "prevalence": 0.04461091988931633,
+      "average_precision": 0.04461091988931633,
+      "roc_auc": 0.5,
+      "brier": 0.042650004154194884,
+      "log_loss": 0.1826492808223157,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "threshold": 0.5,
+      "top_5_percent_precision": 0.04588394062078273,
+      "top_5_percent_lift": 1.028536078938181,
+      "confusion_matrix": [
+        [
+          14156,
+          0
+        ],
+        [
+          661,
+          0
+        ]
+      ]
+    },
+    {
+      "model": "logistic",
+      "rows": 14817,
+      "prevalence": 0.04461091988931633,
+      "average_precision": 0.07871301244166112,
+      "roc_auc": 0.6397303399893728,
+      "brier": 0.042257769689108764,
+      "log_loss": 0.17869741549839757,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "threshold": 0.5,
+      "top_5_percent_precision": 0.11740890688259109,
+      "top_5_percent_lift": 2.6318423196359335,
+      "confusion_matrix": [
+        [
+          14156,
+          0
+        ],
+        [
+          661,
+          0
+        ]
+      ]
+    },
+    {
+      "model": "random_forest",
+      "rows": 14817,
+      "prevalence": 0.04461091988931633,
+      "average_precision": 0.10200984486923065,
+      "roc_auc": 0.6689028970037348,
+      "brier": 0.04182528646913157,
+      "log_loss": 0.1751312064863027,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "threshold": 0.5,
+      "top_5_percent_precision": 0.13900134952766532,
+      "top_5_percent_lift": 3.115859297959784,
+      "confusion_matrix": [
+        [
+          14156,
+          0
+        ],
+        [
+          661,
+          0
+        ]
+      ]
+    },
+    {
+      "model": "hist_gradient_boosting",
+      "rows": 14817,
+      "prevalence": 0.04461091988931633,
+      "average_precision": 0.09848803114085776,
+      "roc_auc": 0.6648246639242262,
+      "brier": 0.04184042422160024,
+      "log_loss": 0.17545359093407095,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "threshold": 0.5,
+      "top_5_percent_precision": 0.13765182186234817,
+      "top_5_percent_lift": 3.0856082368145428,
+      "confusion_matrix": [
+        [
+          14156,
+          0
+        ],
+        [
+          661,
+          0
+        ]
+      ]
+    }
+  ],
+  "cohorts": [
+    {
+      "age_band": "0-1d",
+      "sample_size": 1829,
+      "view_cutoff": 688017.5999999999,
+      "supported": true
+    },
+    {
+      "age_band": "1-7d",
+      "sample_size": 12910,
+      "view_cutoff": 1581742.9499999995,
+      "supported": true
+    },
+    {
+      "age_band": "7-30d",
+      "sample_size": 15871,
+      "view_cutoff": 2117817.5,
+      "supported": true
+    },
+    {
+      "age_band": "30-90d",
+      "sample_size": 29527,
+      "view_cutoff": 2718456.499999992,
+      "supported": true
+    },
+    {
+      "age_band": "90-180d",
+      "sample_size": 36920,
+      "view_cutoff": 3196488.5499999956,
+      "supported": true
+    },
+    {
+      "age_band": "180-365d",
+      "sample_size": 52424,
+      "view_cutoff": 3770884.4999999977,
+      "supported": true
+    },
+    {
+      "age_band": "365d+",
+      "sample_size": 80184,
+      "view_cutoff": 4732581.649999999,
+      "supported": true
+    }
+  ],
+  "validation_calibration_rows": 14816,
+  "validation_selection_rows": 14817,
+  "target": "Training-derived top 5% observed views within snapshot-age band",
+  "limitations": [
+    "Historical single-snapshot benchmark; no follower counts or measured growth trajectories.",
+    "Age cohorts are broad; age adjustment does not remove every source of confounding.",
+    "Content metadata is assumed to reflect publication; edit history is unavailable.",
+    "The selected sample is not established as representative of all TikTok uploads.",
+    "Historical performance does not validate a new market, year, or creator population."
+  ],
+  "training_duration_range": [
+    3.0,
+    3600.0
+  ],
+  "training_post_range": [
+    "2021-11-29 08:16:16+00:00",
+    "2025-04-30 14:48:53+00:00"
+  ],
+  "new_creator_test_rows": 21811,
+  "test_metrics": {
+    "rows": 33237,
+    "prevalence": 0.08653007190781357,
+    "average_precision": 0.11518962436794199,
+    "roc_auc": 0.573314651019748,
+    "brier": 0.08004541709394467,
+    "log_loss": 0.30626656514174516,
+    "precision": 0.15092348284960422,
+    "recall": 0.09944367176634214,
+    "f1": 0.11989100817438691,
+    "threshold": 0.0857979724908557,
+    "top_5_percent_precision": 0.15643802647412755,
+    "top_5_percent_lift": 1.8079035764675166,
+    "confusion_matrix": [
+      [
+        28752,
+        1609
+      ],
+      [
+        2590,
+        286
+      ]
+    ]
+  },
+  "test_prevalence_baseline": {
+    "rows": 33237,
+    "prevalence": 0.08653007190781357,
+    "average_precision": 0.08653007190781357,
+    "roc_auc": 0.5,
+    "brier": 0.08037587204810652,
+    "log_loss": 0.30606325851468985,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "threshold": 0.0857979724908557,
+    "top_5_percent_precision": 0.09025270758122744,
+    "top_5_percent_lift": 1.0430212941158752,
+    "confusion_matrix": [
+      [
+        30361,
+        0
+      ],
+      [
+        2876,
+        0
+      ]
+    ]
+  },
+  "selection_metrics": {
+    "rows": 14817,
+    "prevalence": 0.04461091988931633,
+    "average_precision": 0.10200984486923065,
+    "roc_auc": 0.6689028970037348,
+    "brier": 0.04182528646913157,
+    "log_loss": 0.1751312064863027,
+    "precision": 0.13146362839614373,
+    "recall": 0.22692889561270801,
+    "f1": 0.16648168701442842,
+    "threshold": 0.0857979724908557,
+    "top_5_percent_precision": 0.13900134952766532,
+    "top_5_percent_lift": 3.115859297959784,
+    "confusion_matrix": [
+      [
+        13165,
+        991
+      ],
+      [
+        511,
+        150
+      ]
+    ]
+  }
+}
