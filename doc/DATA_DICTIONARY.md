@@ -6,7 +6,7 @@ Source: local `dataset/train-00000-of-00010.parquet`, a shard of SFYuki/TikTok-1
 
 Only eight raw fields enter the publication-time feature builder: `create_time`, `duration`, `desc`, `challenges`, `music_duration`, `music_original`, `poi_category`, and `poi_tt_type_name_super`. Content metadata is assumed to describe the original post; edit history is unavailable. No feature can bypass this allowlist by appearing in a source row.
 
-Views define an age-adjusted observed target: compare with the **training-only 95th percentile in the same snapshot-age band**. Other engagement counts are descriptive outcomes. `stats_time` defines age; `max(stats_time, collected_time)` defines availability. Neither observation timestamps nor age/cutoff context enter predictors.
+Views define an age-adjusted observed target: compare with the **training-only 95th percentile in the same snapshot-age band**. Other engagement counts are descriptive outcomes. Training outcomes also supply a separate creator reference: view distributions by age and engagement rates per 1,000 views. This reference supports published-video comparisons; it never enters the pre-publication feature matrix. `stats_time` defines age; `max(stats_time, collected_time)` defines availability. Neither observation timestamps nor age/cutoff context enter predictors.
 
 There is no follower-count column, no full media payload, and no sufficient aligned repeated-snapshot corpus for growth modeling. Raw IDs support validation, deduplication, and subgroup reporting only.
 
@@ -17,7 +17,7 @@ There is no follower-count column, no full media payload, and no sufficient alig
 | id | Video/post identifier | Required; deduplicate within availability window |
 | collected_time | Record collection timestamp | Availability audit only |
 | create_time | Publication Unix seconds | UTC posting features and splits |
-| desc | Caption/description | Length, words, missingness, punctuation, mentions, URL flag |
+| desc | Caption/description | Deterministic text statistics; caption text for training-fitted TF-IDF candidates |
 | duet_display | Duet display control | Excluded; timing/semantics not relied on |
 | duet_enabled | Duet permission flag | Excluded; mutable control |
 | duet_info_duet_from_id | Source duet post identifier | Excluded |
@@ -60,7 +60,7 @@ There is no follower-count column, no full media payload, and no sufficient alig
 | user_avatar_thumb | Avatar asset URL | Excluded |
 | user_tt_seller | Seller status at collection | Excluded; historical status unavailable |
 | user_verified | Verified status at collection | Excluded; historical status unavailable |
-| challenges | Hashtag/challenge list, often JSON | Challenge count only |
+| challenges | Hashtag/challenge list, often JSON | Challenge count; parsed text for training-fitted TF-IDF candidates |
 | music_id | Audio identifier | Excluded; no full-data popularity aggregation |
 | music_title | Audio title | Excluded from initial model |
 | music_album | Audio album | Excluded |
@@ -81,6 +81,8 @@ There is no follower-count column, no full media payload, and no sufficient alig
 
 These fields define labels and audits only. The final allowlist of engineered numeric/categorical predictors is stored in artifact metadata and `src/features.py`.
 
-Numeric predictor missingness is imputed using training medians; nonpositive durations are treated as missing. Categorical missingness is represented as `UNKNOWN`; rare and unseen categories are handled by the training-fitted encoder. Never impute missing outcomes or invalid timestamps as zero.
+Numeric predictor missingness is imputed using training medians; nonpositive durations are treated as missing. Categorical missingness is represented as `UNKNOWN`; rare and unseen categories are handled by the training-fitted encoder. Caption/hashtag vocabulary and inverse document frequencies are fitted on training only for text candidates. Validation/test captions never fit the vocabulary, imputer or encoder. Never impute missing outcomes or invalid timestamps as zero.
+
+`goal` and `audience` are application coaching context, not source dataset fields or classifier inputs. Audience text does not establish follower count, geography or a measured audience segment. An uploaded video's local file properties and Gemini observations are also not newly learned reach predictors.
 
 Schema null counts do not detect empty-string sentinels. The audit records source values without inventing semantic interpretations for undocumented platform flags. Place categories describe a tagged location, not necessarily video topic, creator home, or audience location.

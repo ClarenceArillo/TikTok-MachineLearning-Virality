@@ -2,7 +2,10 @@
   "run_id": "7430e783df12",
   "artifact_checksum": "passed",
   "real_model_api_examples": "passed",
-  "api_target": "http://127.0.0.1:18080",
+  "api_target": "http://127.0.0.1:8080",
+  "real_video_upload": "passed",
+  "link_snapshot_comparison": "passed",
+  "live_gemini_request": "not requested; configure credentials and explicitly opt in to review",
   "notebooks": [
     {
       "notebook": "01_data_understanding.ipynb",
@@ -31,6 +34,11 @@
     },
     {
       "notebook": "06_software_and_deployment.ipynb",
+      "executed_code_cells": 4,
+      "errors": 0
+    },
+    {
+      "notebook": "07_video_and_link_analysis.ipynb",
       "executed_code_cells": 4,
       "errors": 0
     }

@@ -1,0 +1,86 @@
+{
+  "dataset": "KuaiSearch publisher demo",
+  "repository": "https://github.com/benchen4395/KuaiSearch",
+  "commit": "79b6a2e6d70d465d515df0bb86d0d17c84702824",
+  "accessed_on": "2026-11-17",
+  "license_declaration": "Publisher README badge: CC BY 4.0; retain attribution and confirm full release terms before redistribution.",
+  "intended_use": "Assess query/product relevance and click/purchase schema for a separate commerce research model.",
+  "not_supported": [
+    "Philippines TikTok Shop conversion calibration",
+    "Creative edit causal effects",
+    "Joining anonymous Kuaishou users to TikTok IDs"
+  ],
+  "files": [
+    {
+      "file": "items.jsonl",
+      "source": "https://raw.githubusercontent.com/benchen4395/KuaiSearch/79b6a2e6d70d465d515df0bb86d0d17c84702824/demo/items.jsonl",
+      "sha256": "59604e4bfc872c40b2023c73cbf3af4d762d9c7b4ae32e1626ca93fcdc78ce13",
+      "bytes": 82796,
+      "rows": 200,
+      "columns": [
+        "brand_id",
+        "brand_name",
+        "category_level1_id",
+        "category_level1_name",
+        "category_level2_id",
+        "category_level2_name",
+        "category_level3_id",
+        "category_level3_name",
+        "item_id",
+        "item_title",
+        "seller_id",
+        "seller_name"
+      ]
+    },
+    {
+      "file": "rank.jsonl",
+      "source": "https://raw.githubusercontent.com/benchen4395/KuaiSearch/79b6a2e6d70d465d515df0bb86d0d17c84702824/demo/rank.jsonl",
+      "sha256": "f887cdf1870473a462975f4abebd34f230403f2394e4fdb75b4c4db7760647ce",
+      "bytes": 156655,
+      "rows": 200,
+      "columns": [
+        "is_clicked",
+        "is_purchased",
+        "query",
+        "recently_clicked_item_ids",
+        "recently_purchased_item_ids",
+        "search_entrance",
+        "session_id",
+        "split",
+        "target_item_id",
+        "target_item_price",
+        "target_item_statistical_features",
+        "time_index",
+        "user_fan_number",
+        "user_follow_number",
+        "user_id",
+        "user_statistical_features"
+      ],
+      "is_clicked": {
+        "known_rows": 200,
+        "positives": 24,
+        "demo_rate": 0.12
+      },
+      "is_purchased": {
+        "known_rows": 200,
+        "positives": 0,
+        "demo_rate": 0.0
+      }
+    },
+    {
+      "file": "relevance.jsonl",
+      "source": "https://raw.githubusercontent.com/benchen4395/KuaiSearch/79b6a2e6d70d465d515df0bb86d0d17c84702824/demo/relevance.jsonl",
+      "sha256": "1a1e189c8208cd052439157d2a3a3028ecadae03d9da9c69a29226da86447161",
+      "bytes": 63405,
+      "rows": 200,
+      "columns": [
+        "attr_value",
+        "brand",
+        "item_title",
+        "query",
+        "score",
+        "seller_name"
+      ]
+    }
+  ]
+}

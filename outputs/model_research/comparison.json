@@ -1,0 +1,91 @@
+{
+  "status": "serving_model_retained",
+  "serving_run_id": "0e302fb1763f",
+  "dataset_sha256": "d0cdf39e55c6104c9b6d1eafcb280ee0ec73f1d9441ffeb0be6c8e71c9d810d3",
+  "selection_rows": 14817,
+  "calibration_rows": 14816,
+  "training_rows": 229665,
+  "selection_policy": "Predeclared AP gain >= .003 and Brier degradation <= .0002 on May selection only. No test-driven tuning or automatic promotion.",
+  "candidate": "word_character_c0.1",
+  "average_precision_gain": -0.0009055434742613333,
+  "comparison": [
+    {
+      "model": "serving_content_logistic_c03",
+      "rows": 14817,
+      "prevalence": 0.04461091988931633,
+      "average_precision": 0.1511799804411438,
+      "roc_auc": 0.7262825426124887,
+      "brier": 0.04046329390055669,
+      "log_loss": 0.1661834151618117,
+      "precision": 0.47058823529411764,
+      "recall": 0.012102874432677761,
+      "f1": 0.02359882005899705,
+      "threshold": 0.5,
+      "top_5_percent_precision": 0.2145748987854251,
+      "top_5_percent_lift": 4.809918722093258,
+      "confusion_matrix": [
+        [
+          14147,
+          9
+        ],
+        [
+          653,
+          8
+        ]
+      ]
+    },
+    {
+      "model": "word_character_c0.1",
+      "rows": 14817,
+      "prevalence": 0.04461091988931633,
+      "average_precision": 0.15027443696688247,
+      "roc_auc": 0.725124814098703,
+      "brier": 0.04044823697160708,
+      "log_loss": 0.16623277813682313,
+      "precision": 0.3333333333333333,
+      "recall": 0.0045385779122541605,
+      "f1": 0.008955223880597015,
+      "threshold": 0.5,
+      "top_5_percent_precision": 0.21997300944669365,
+      "top_5_percent_lift": 4.9309229666742205,
+      "confusion_matrix": [
+        [
+          14150,
+          6
+        ],
+        [
+          658,
+          3
+        ]
+      ]
+    },
+    {
+      "model": "word_character_c0.3",
+      "rows": 14817,
+      "prevalence": 0.04461091988931633,
+      "average_precision": 0.14958681869091195,
+      "roc_auc": 0.7315926189223261,
+      "brier": 0.040469447222479804,
+      "log_loss": 0.16550993009089418,
+      "precision": 0.5,
+      "recall": 0.01059001512859304,
+      "f1": 0.02074074074074074,
+      "threshold": 0.5,
+      "top_5_percent_precision": 0.21862348178137653,
+      "top_5_percent_lift": 4.90067190552898,
+      "confusion_matrix": [
+        [
+          14149,
+          7
+        ],
+        [
+          654,
+          7
+        ]
+      ]
+    }
+  ],
+  "test_evaluated": false,
+  "elapsed_seconds": 339.6,
+  "scope": "Historical reach only; no Philippine commerce conversion labels are available."
+}

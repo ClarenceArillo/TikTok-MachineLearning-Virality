@@ -19,6 +19,7 @@ from src.data import fit_cutoffs, label_records, prepare_records, split_records
 from src.evaluation import metrics
 from src.features import FEATURES, build_features, make_preprocessor
 from src.model import ModelBundle, load_bundle
+from src.security import SecuritySettings
 
 
 def rows_for_date(created, available, count, start_id=0):
@@ -113,7 +114,10 @@ class ApiTests(unittest.TestCase):
         cls.temporary.cleanup()
 
     def setUp(self):
-        self.client_context = TestClient(create_app(self.model_path))
+        security_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(security_dir.cleanup)
+        self.security = SecuritySettings(state_path=Path(security_dir.name) / "security.sqlite3")
+        self.client_context = TestClient(create_app(self.model_path, security_settings=self.security))
         self.client = self.client_context.__enter__()
         self.payload = {"duration": 30, "scheduled_at": "2026-11-16T18:00:00+08:00"}
 
@@ -161,7 +165,7 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.client.get("/health/ready").status_code, 200)
 
     def test_missing_model_is_not_false_ready(self):
-        with TestClient(create_app(Path(self.temporary.name) / "missing.joblib")) as client:
+        with TestClient(create_app(Path(self.temporary.name) / "missing.joblib", security_settings=self.security)) as client:
             self.assertEqual(client.get("/health/live").status_code, 200)
             self.assertEqual(client.get("/health/ready").status_code, 503)
 

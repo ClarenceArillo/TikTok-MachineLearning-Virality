@@ -2,7 +2,7 @@ FROM python:3.14-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
 WORKDIR /app
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt && useradd --create-home appuser
+RUN pip install --no-cache-dir -r requirements.txt && useradd --create-home --uid 1000 appuser && mkdir -p /app/state && chown appuser:appuser /app/state && chmod 700 /app/state
 COPY src ./src
 COPY web ./web
 COPY models/virality.joblib ./models/virality.joblib

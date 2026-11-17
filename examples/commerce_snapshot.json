@@ -1,0 +1,25 @@
+{
+  "views": 10000,
+  "age_days": 7,
+  "goal": "affiliate",
+  "audience": "Filipino students bringing lunch to campus",
+  "commerce": {
+    "market": "PH",
+    "language": "Taglish",
+    "product_name": "Insulated lunch bag",
+    "category": "Home and living",
+    "benefit": "Fits the two lunch containers shown in the demonstration",
+    "buyer_objection": "Will my containers fit?",
+    "destination": "product_anchor"
+  },
+  "commerce_snapshot": {
+    "product_impressions": 2000,
+    "product_clicks": 60,
+    "orders": 4,
+    "gross_revenue": 1200,
+    "commission_earned": 72,
+    "currency": "PHP",
+    "attribution": "organic",
+    "reporting_window": "First 7 days; attributed orders from the same post and product"
+  }
+}

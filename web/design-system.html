@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="The Reach Lab design system: color, typography, spacing, components, and motion.">
+  <title>Design system · Reach Lab</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <main class="system-page">
+    <a class="system-back" href="/">← Back to Reach Lab</a>
+    <header class="system-intro"><p class="eyebrow">REACH LAB / DESIGN SYSTEM</p><h1>A considered workspace.</h1><p>Warm surfaces, clear typography, and one purposeful accent. A practical visual language for looking at data with perspective.</p></header>
+    <section class="system-section"><h2>01 · Color</h2><p>Keep the canvas quiet. Reserve terracotta for the primary action, focus, and links.</p><div class="swatch-grid">
+      <figure class="swatch"><div class="swatch-color swatch-canvas"></div><figcaption>Canvas<code>#F6F5F2 · --canvas</code></figcaption></figure>
+      <figure class="swatch"><div class="swatch-color swatch-surface"></div><figcaption>Surface<code>#FFFFFF · --surface</code></figcaption></figure>
+      <figure class="swatch"><div class="swatch-color swatch-ink"></div><figcaption>Ink<code>#252824 · --ink</code></figcaption></figure>
+      <figure class="swatch"><div class="swatch-color swatch-accent"></div><figcaption>Terracotta<code>#C24933 · --accent</code></figcaption></figure>
+      <figure class="swatch"><div class="swatch-color swatch-result"></div><figcaption>Result surface<code>#EEEEE7 · --result-surface</code></figcaption></figure>
+    </div></section>
+    <section class="system-section"><h2>02 · Typography</h2><p>Segoe UI Variable with native system fallbacks. Sentence case, short labels, and tabular figures for results.</p>
+      <div class="type-specimen"><p class="type-heading">Estimate your video's potential.</p><span>Page title · 32–44 px / 550</span></div>
+      <div class="type-specimen"><h2>Video details</h2><span>Section title · 19 px / 600</span></div>
+      <div class="type-specimen"><p>A historical reach estimate, with the context to interpret it.</p><span>Body · 13–14 px / 400</span></div>
+      <div class="type-specimen"><p class="eyebrow">BEFORE YOU POST</p><span>Eyebrow · 10 px / 650</span></div>
+    </section>
+    <section class="system-section"><h2>03 · Space &amp; shape</h2><p>A 4 px base, with 24–32 px inside panels and 28 px between the main form and results. Small controls use a 6 px radius; panels use 14 px.</p><div class="space-scale" aria-label="Spacing scale in pixels">
+      <div class="space-token"><i class="space-1" aria-hidden="true"></i><span>4</span></div><div class="space-token"><i class="space-2" aria-hidden="true"></i><span>8</span></div><div class="space-token"><i class="space-3" aria-hidden="true"></i><span>12</span></div><div class="space-token"><i class="space-4" aria-hidden="true"></i><span>16</span></div><div class="space-token"><i class="space-5" aria-hidden="true"></i><span>24</span></div><div class="space-token"><i class="space-6" aria-hidden="true"></i><span>32</span></div><div class="space-token"><i class="space-7" aria-hidden="true"></i><span>48</span></div><div class="space-token"><i class="space-8" aria-hidden="true"></i><span>64</span></div>
+    </div></section>
+    <section class="system-section"><h2>04 · Controls</h2><p>One prominent action per workflow. Optional details sit in a disclosure; focus stays visible.</p><div class="component-grid">
+      <div class="card"><h3>Action hierarchy</h3><a href="/#predict" class="primary system-action">Estimate potential<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a class="secondary-button system-action" href="/#evidence">View model evidence</a></div>
+      <div class="card"><h3>Fields &amp; disclosure</h3><div class="field"><label for="sample-caption">Caption <span class="optional">Optional</span></label><input id="sample-caption" placeholder="Add your caption" aria-describedby="sample-help"><p id="sample-help" class="field-help">An editable component example. Nothing is sent.</p></div><details class="optional-details"><summary><span>Optional details</span><svg class="icon chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="disclosure-body"><p class="field-help">Reveal supporting information when it is needed.</p></div></details></div>
+    </div></section>
+    <section class="system-section"><h2>05 · Icons &amp; motion</h2><div class="system-icons" aria-label="Estimate, performance, evidence, and information icons">
+      <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Estimate"><path d="M4 19V5M4 19h16M8 14l4-4 4 2 4-7M16 5h4v4"/></svg>
+      <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Performance"><path d="M5 19v-5M12 19V5M19 19V9"/></svg>
+      <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Evidence"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/></svg>
+      <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Information"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7v.1"/></svg>
+    </div><ul class="system-rules"><li>Use a single outline icon family: 24 px view box, 1.65 px stroke, rounded ends. Icons support text labels.</li><li>Hover feedback takes 160 ms. Panel entry takes 360 ms and moves just 7 px. Avoid looping decoration and animated numbers.</li><li>Respect reduced-motion preferences: no entrance, spinner, or smooth-scroll animation.</li><li>Use real model results. Keep date warnings visible and detailed model notes available beside each prediction.</li></ul></section>
+    <footer><span>Reach Lab · Shared tokens and components in style.css</span><a href="/">Back to workspace →</a></footer>
+  </main>
+</body>
+</html>

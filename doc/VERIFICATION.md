@@ -1,8 +1,40 @@
 # Verification Record
 
-Verified on 16 November 2026 for model run `7430e783df12`.
+Updated 17 November 2026. Current trained model run: `0e302fb1763f`. Verification below distinguishes the creator-report revision from previous deployment checks.
 
-## Completed checks
+## Current model and creator-report revision
+
+### Commerce extension, 17 November 2026
+
+| Check | Observed result |
+| --- | --- |
+| Unit/API/security suite | 75 tests passed; includes nine commerce tests for goals, feature isolation, denominators/zero values, conditional intervals, source expiry, citation validation, provider reuse and manual endpoints |
+| UI behavior | `scripts/verify_commerce_ui.cjs` passed against the actual HTML/JS using temporary jsdom: goal/brief visibility, commerce and video payloads, optional views/age, unknown versus zero, research references and no automatic AI submissions |
+| Real-artifact smoke | Serving run/hash unchanged; UI/assets, strategies, dataset registry, local commerce report, commerce benchmark and metadata prediction succeeded in a temporary in-process service |
+| Syntax | Python compile checks and `node --check web/app.js` passed |
+| Model experiment | Two word/character challengers fit 229,665 training rows and used the original 14,816 calibration / 14,817 selection rows. AP 0.15027 / 0.14959 versus serving 0.15118; neither passed the predeclared gate. Serving model retained; test holdout not evaluated |
+| External dataset audit | KuaiSearch publisher demo pinned to commit/hash; item, ranking and relevance tables contain 200 rows each. Ranking has 24 clicks and zero purchases; no conversion model fit |
+| Provider scope | New commerce AI calls were exercised with mocks. No live Gemini request or independent PH conversion validation was performed |
+
+The DOM checks verify interaction/payload behavior, not browser rendering, responsive geometry or real Gemini advice quality. See [commerce research](COMMERCE_RESEARCH.md), `outputs/model_research/comparison.json`, `outputs/research/commerce_dataset_audit.json` and `outputs/research/commerce_tests.txt` for this extension's evidence.
+
+### Existing serving artifact
+
+| Check | Observed result |
+| --- | --- |
+| Deliberate retraining | Eight candidates fit on 229,665 eligible training posts; `content_logistic_c03` selected on validation only |
+| Train-only text preprocessing | Caption/hashtag TF-IDF vocabulary and inverse document frequencies fit on training; combined content candidates omit calendar month/hour/weekday |
+| Calibration and selection | 14,816 early-May calibration rows; 14,817 later-May selection rows |
+| Validation comparison | Average precision 0.15118 versus random forest 0.10201; selected-model ROC-AUC 0.72628 and Brier 0.04046 |
+| Reused research evaluation | 33,237 June posts; AP 0.17646 versus prior 0.11519; ROC-AUC 0.64742 versus prior 0.57331; Brier 0.07788 |
+| Creator reference | Training-only view and response-rate summaries for seven age bands and 20 age/view-size groups |
+| Rollback copy | Previous artifact and report retained under ignored `outputs/archive/20261116T204311Z/` |
+
+The revised candidate was chosen using validation rather than the June metrics. June was already inspected during earlier development, so this is a reused research evaluation, not an independent future-performance test. The model still has limited discrimination and substantial errors. The trained bundle and current manifest/report in `outputs/run/` are the source of truth for its identity.
+
+## Previous deployment and security checks
+
+The following completed checks were recorded for the previous artifact, run `7430e783df12`. They establish those observed results and are not evidence that a newly changed image or artifact has already passed a fresh deployment run.
 
 | Check | Observed result |
 | --- | --- |
@@ -10,25 +42,38 @@ Verified on 16 November 2026 for model run `7430e783df12`.
 | Training | Four models fit/compared; random forest selected using validation only |
 | Point-in-time boundaries | Training observations before May posts; validation observations before June test posts |
 | Final evaluation | 33,237 test posts; AP 0.11519, prevalence 0.08653, ROC-AUC 0.57331 |
-| Unit/API suite | 16 tests passed |
-| Notebook execution | All six notebooks, 25 code cells, zero execution errors |
+| Unit/API/security suite | 55 tests passed, including durable review reuse across restarts, atomic concurrent reservations/daily limits, SQL parameter safety, host/origin checks and forged-forwarding resistance |
+| Notebook execution | Seven notebooks have executed outputs, 29 code cells, zero execution errors; new notebook 07 executed during this review |
 | Notebook hierarchy | Every code cell has a preceding title/description and following markdown interpretation |
 | Python and JavaScript syntax | `compileall` and `node --check web/app.js` passed |
 | Dependencies | `pip check` passed; fresh-install dependency resolution passed |
 | Artifact manifest | SHA256 and run ID verified against the local trained bundle |
-| Local HTTP service | Readiness, metadata prediction, and observed benchmark returned successful real-model responses |
+| Local HTTP service | Readiness, metadata prediction, observed benchmark, and real MP4 upload returned successful real-model responses |
+| Native video formats | MP4, MOV and WebM probes decoded a frame and returned measured properties |
+| Live TikTok inspection | Official example post resolved with exact public-page counts and completed the age comparison; missing-count/unsafe-redirect paths tested with mocked responses |
+| Gemini SDK | Client/options/schema validated locally; review success, failure, invalid timestamps and deletion failure tested using mocks |
 | Linux Docker build | Image `tiktok-reach-lab` built successfully with pinned runtime dependencies |
 | Container startup | Non-root `appuser`, read-only root filesystem, temporary /tmp, readiness healthy |
 | Container contents | Source dataset excluded |
-| Container HTTP checks | UI/assets, readiness, example prediction, and observed benchmark succeeded |
+| Container HTTP checks | UI/assets, readiness, example prediction, observed benchmark, multipart MP4 analysis, and explicit link-snapshot comparison succeeded |
+| Hardened proxy stack | Production-mode app behind Nginx passed metadata/video/link checks; wrong key401, foreign origin403, endpoint limit429 with Retry-After, production /docs404 |
+| Restart persistence | Application container restart retained the endpoint rate limit through its named state volume |
+| Provider cost controls | Same video/caption/model under a changed posting time and restarted app used one mocked provider call total; page refresh reads used zero provider calls |
+| Dependency security audit | Patched web/async/.env dependencies; pip-audit checked 49 dependency records and reported zero known vulnerability entries |
 
-The prediction example returned the same probability (approximately 0.07935) from the native Python service and Linux container. The artifact SHA256 is `03e47d15b97e213f586cd19d640eda8d5bf08a3eec186a82bd0625920182cc4a`; the source dataset hash is recorded in `outputs/run/report.json`.
+For that previous run, the prediction example returned the same probability (approximately 0.07935) from the native Python service and Linux container. Its artifact SHA256 was `03e47d15b97e213f586cd19d640eda8d5bf08a3eec186a82bd0625920182cc4a`. Use the current artifact manifest for the new run's hash.
+
+That earlier review replaced JSON-body buffering with streaming limits, added temporary video inspection and explicit provider cleanup, and pooled/cached TikTok retrieval. A local 25-repeat single-row forest comparison measured median 135.78 ms with four prediction jobs versus 126.29 ms with one, with identical probability. Those historical timings do not benchmark the newly selected model or establish a load-test guarantee.
 
 ## Verification limits
 
 The browser access host was unavailable, so desktop/mobile visual rendering and real browser interaction were not inspected. JavaScript syntax and the actual HTTP/API delivery path were checked. The application has not been published to an external host or tested under production load.
 
+No Gemini key was configured in this session, so no live Gemini review was requested. Provider mocks verify request/response handling and cleanup; they do not verify the user's model access, API quota, or creative-review quality. TikTok public availability can vary by post, region and server environment; successful retrieval of one example does not establish access to every post.
+
 The software checks do not establish strong predictive accuracy. The measured discrimination is modest, and historical calibration does not validate new-market or 2026 performance.
+
+Security controls reduce application abuse; they do not establish immunity to DDoS or arbitrary prompt injection. TLS/public-edge protection and public load tests were not provisioned. The shared-key application and SQLite state support a private operator/team with one app worker; multi-tenant authentication or independent replicas require further architecture. Preserve the state database/volume to retain paid-review reuse. See [security controls and residual risks](SECURITY.md).
 
 ## Repeat the checks
 

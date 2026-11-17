@@ -1,0 +1,269 @@
+{
+  "version": "ph-commerce-2026-11-17-v1",
+  "reviewed_on": "2026-11-17",
+  "review_due": "2026-12-17",
+  "scope": "Philippines-first commerce guidance. Platform guidance, marketing case studies and forecasts are test hypotheses, not independent estimates of causal uplift. No live trend feed is connected.",
+  "sources": [
+    {
+      "id": "creative",
+      "title": "Creative best practices for performance ads",
+      "url": "https://ads.tiktok.com/resources/help/article/creative-best-practices",
+      "publisher": "TikTok for Business",
+      "published": "2025-06",
+      "evidence_type": "platform_guidance",
+      "market": "global"
+    },
+    {
+      "id": "product",
+      "title": "Product advertising guide",
+      "url": "https://ads.tiktok.com/business/en/guides/product-advertising",
+      "publisher": "TikTok for Business",
+      "published": null,
+      "evidence_type": "platform_guidance",
+      "market": "global"
+    },
+    {
+      "id": "next2026",
+      "title": "TikTok Next 2026 trend forecast",
+      "url": "https://ads.tiktok.com/business/en-US/next",
+      "publisher": "TikTok for Business",
+      "published": "2026",
+      "evidence_type": "platform_forecast",
+      "market": "global; examples are not Philippines validation"
+    },
+    {
+      "id": "phsummit",
+      "title": "Summit Pilipinas 2026: discovery commerce",
+      "url": "https://newsroom.tiktok.com/tiktok-shop-emphasizes-discovery-e-commerce-as-growth-engine-for-brands-and-msmes-at-tiktok-shop-summit?lang=en-PH",
+      "publisher": "TikTok Philippines",
+      "published": "2026-05-20",
+      "evidence_type": "platform_market_report",
+      "market": "PH"
+    },
+    {
+      "id": "trends",
+      "title": "Creative Center regional trend discovery",
+      "url": "https://ads.tiktok.com/creative/creativeCenter/trends?region=PH",
+      "publisher": "TikTok for Business",
+      "published": null,
+      "evidence_type": "dynamic_research_tool",
+      "market": "PH filter; availability varies"
+    },
+    {
+      "id": "disclosure",
+      "title": "Commercial content disclosure for creators",
+      "url": "https://ads.tiktok.com/resources/help/article/about-the-content-disclosure-setting-for-creators",
+      "publisher": "TikTok for Business",
+      "published": "2026-04",
+      "evidence_type": "platform_policy",
+      "market": "global; local requirements vary"
+    },
+    {
+      "id": "music",
+      "title": "Commercial Music Library",
+      "url": "https://ads.tiktok.com/resources/help/article/commercial-music-library",
+      "publisher": "TikTok for Business",
+      "published": "2025-07",
+      "evidence_type": "platform_policy",
+      "market": "global; track availability varies"
+    },
+    {
+      "id": "attribution",
+      "title": "GMV Max attribution",
+      "url": "https://ads.tiktok.com/resources/help/article/about-attribution-for-gmv-max?lang=en",
+      "publisher": "TikTok for Business",
+      "published": "2026-06",
+      "evidence_type": "metric_definition",
+      "market": "markets with GMV Max"
+    },
+    {
+      "id": "quality",
+      "title": "Measuring product and video quality in GMV Max",
+      "url": "https://ads.tiktok.com/resources/help/article/tips-to-measure-product-and-video-quality-in-your-product-gmv-max-campaign?lang=en",
+      "publisher": "TikTok for Business",
+      "published": "2026-06",
+      "evidence_type": "platform_guidance",
+      "market": "markets with GMV Max"
+    },
+    {
+      "id": "phanalytics",
+      "title": "Product analytics for creators in TikTok Shop Philippines",
+      "url": "https://seller-ph.tiktok.com/university/essay?identity=1&knowledge_id=5694209038272257&role=2",
+      "publisher": "TikTok Shop Academy Philippines",
+      "published": "2026 (publisher displays 01/05/2026)",
+      "evidence_type": "metric_definition",
+      "market": "PH"
+    }
+  ],
+  "strategies": [
+    {
+      "id": "demonstrate_value",
+      "title": "Show the product solving one real problem",
+      "rule": "Test an opening that shows the product in use and a specific supported benefit. Keep hook, proof and one next action connected. Do not prescribe a universal ideal video length.",
+      "goals": [
+        "product_promotion",
+        "affiliate",
+        "seller",
+        "reach"
+      ],
+      "stage": "creative",
+      "sources": [
+        "creative",
+        "product"
+      ],
+      "trend_sensitive": false
+    },
+    {
+      "id": "buyer_objection",
+      "title": "Answer the buyer's decision question",
+      "rule": "Use the supplied buyer objection to choose a demonstration, comparison or honest limitation. Ask for missing product facts. Never invent testimonials, performance claims, prices, discounts or scarcity.",
+      "goals": [
+        "product_promotion",
+        "affiliate",
+        "seller"
+      ],
+      "stage": "consideration",
+      "sources": [
+        "product"
+      ],
+      "trend_sensitive": false
+    },
+    {
+      "id": "one_cta",
+      "title": "Make the next shopping step specific",
+      "rule": "Choose one CTA matching the configured destination. Test product-anchor wording only when a product anchor is actually selected. Measure product clicks against product impressions; views are a separate denominator.",
+      "goals": [
+        "product_promotion",
+        "affiliate",
+        "seller"
+      ],
+      "stage": "click",
+      "sources": [
+        "creative",
+        "product",
+        "phanalytics"
+      ],
+      "trend_sensitive": false
+    },
+    {
+      "id": "honest_creator",
+      "title": "Earn trust with an honest demonstration",
+      "rule": "For affiliates, describe real use and limitations, avoid claims of personal experience unless supported by the uploaded clip or supplied brief, and disclose the commercial relationship. Track actual commission rather than treating likes as earnings.",
+      "goals": [
+        "affiliate"
+      ],
+      "stage": "trust",
+      "sources": [
+        "disclosure",
+        "phsummit",
+        "phanalytics"
+      ],
+      "trend_sensitive": false
+    },
+    {
+      "id": "listing_alignment",
+      "title": "Match the promise to the product listing",
+      "rule": "If clicks exist but orders are absent or unknown, test listing/offer consistency and verify price, delivery, stock and product variant. Treat this as an investigation, not proof that the listing caused the result.",
+      "goals": [
+        "seller",
+        "affiliate",
+        "product_promotion"
+      ],
+      "stage": "order",
+      "sources": [
+        "product",
+        "quality"
+      ],
+      "trend_sensitive": false
+    },
+    {
+      "id": "value_2026",
+      "title": "Explain why the purchase is worthwhile",
+      "rule": "The 2026 global platform forecast favors useful proof and a clear reason to buy. Test a real use case or process clip rather than assuming a trending format will convert in the Philippines. This is a forecast, not a verified sales effect.",
+      "goals": [
+        "seller",
+        "affiliate",
+        "product_promotion"
+      ],
+      "stage": "creative",
+      "sources": [
+        "next2026",
+        "phsummit"
+      ],
+      "trend_sensitive": true
+    },
+    {
+      "id": "local_relevance",
+      "title": "Validate a trend in the target market first",
+      "rule": "Check Creative Center with the target market, category and recent date range. Log the observation date before testing a relevant format. Do not claim a hashtag, audio, category or posting time is currently winning without a fresh market-specific observation. Do not assume all Filipinos share the same language or preferences.",
+      "goals": [
+        "product_promotion",
+        "affiliate",
+        "seller",
+        "reach",
+        "engagement",
+        "saves",
+        "shares"
+      ],
+      "stage": "research",
+      "sources": [
+        "trends",
+        "phsummit"
+      ],
+      "trend_sensitive": false
+    },
+    {
+      "id": "attribution_first",
+      "title": "Keep revenue attribution and profit separate",
+      "rule": "GMV Max includes paid and organic conversions. Label GMV divided by ad spend as a blended ratio when applicable, never incremental ROAS or profit. Record the attribution method and reporting window. Seller profit needs cost of goods, fees, shipping, commissions and refunds.",
+      "goals": [
+        "seller",
+        "affiliate",
+        "product_promotion"
+      ],
+      "stage": "measurement",
+      "sources": [
+        "attribution",
+        "quality",
+        "phanalytics"
+      ],
+      "trend_sensitive": false
+    },
+    {
+      "id": "commercial_readiness",
+      "title": "Use commercial disclosure and suitable audio",
+      "rule": "Use the appropriate commercial content disclosure. Use the Commercial Music Library or documented rights for commercial audio; popular audio is not automatically licensed for promotion.",
+      "goals": [
+        "seller",
+        "affiliate",
+        "product_promotion"
+      ],
+      "stage": "readiness",
+      "sources": [
+        "disclosure",
+        "music"
+      ],
+      "trend_sensitive": false
+    },
+    {
+      "id": "one_variable",
+      "title": "Learn from one controlled change",
+      "rule": "Change one hook, proof segment, CTA or listing element. Compare like products, age, audience and traffic source using the same reporting and attribution window. A sparse or uncontrolled comparison does not establish causation. Pick a funnel metric matching the creator's objective.",
+      "goals": [
+        "reach",
+        "engagement",
+        "saves",
+        "shares",
+        "seller",
+        "affiliate",
+        "product_promotion"
+      ],
+      "stage": "experiment",
+      "sources": [
+        "creative",
+        "quality"
+      ],
+      "trend_sensitive": false
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 # Datasets
 dataset/*.parquet
+dataset/external/
 .venv/
 __pycache__/
 *.py[cod]
@@ -10,5 +11,8 @@ models/*.tmp
 outputs/run/test_predictions.csv
 outputs/run/errors.csv
 outputs/executed/
+outputs/archive/
 *.egg-info/
 .ruff_cache/
+outputs/*.mp4
+state/

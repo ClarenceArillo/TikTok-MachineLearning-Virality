@@ -7,7 +7,7 @@ import joblib
 import numpy as np
 import sklearn
 
-from src.features import build_features
+from src.features import build_content_features, build_features
 
 
 def log_odds(probabilities):
@@ -23,7 +23,8 @@ class ModelBundle:
     cutoffs: object
 
     def predict(self, raw_rows):
-        probabilities = self.pipeline.predict_proba(build_features(raw_rows))[:, 1]
+        features = build_content_features(raw_rows) if self.metadata.get("uses_caption_text", False) else build_features(raw_rows)
+        probabilities = self.pipeline.predict_proba(features)[:, 1]
         if self.calibrator is not None:
             probabilities = self.calibrator.predict_proba(log_odds(probabilities))[:, 1]
         return probabilities

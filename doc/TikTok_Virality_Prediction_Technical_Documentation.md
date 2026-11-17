@@ -1,10 +1,10 @@
 # TikTok Reach Lab - Technical Documentation
 
-Updated 16 November 2026. This document describes the implemented software, not a list of experiments assumed to have been completed.
+Updated 17 November 2026. This document describes the implemented software, not a list of experiments assumed to have been completed.
 
 ## 1. Prediction problem
 
-Predict unusually high **observed snapshot reach for video age** from publication-time content metadata. Separately, compare a known snapshot with a historical reference. There is no measured growth-rate target and no follower-size normalization because these inputs are absent.
+Predict unusually high **observed snapshot reach for video age** from publication-time content metadata. Separately, compare a known snapshot with a historical reference. These analytics feed a creator report with evidence, prioritized actions and one next-post experiment. Optional Gemini interpretation explains the analytics and can inspect actual uploaded media. There is no measured growth-rate target and no follower-size normalization because these inputs are absent.
 
 The sampled dataset may not represent ordinary TikTok uploads. Its relatively high view counts do not establish population prevalence. Model probabilities refer to this historical research task, not to a universal probability of becoming viral.
 
@@ -42,7 +42,7 @@ All default split rows have supported age cohorts. These calendar dates were sel
 
 The validation partition is divided at its publication-time midpoint. Earlier validation rows fit a sigmoid probability calibrator. Later validation rows select the candidate by average precision (Brier score breaks a tie) and choose the F1-maximizing decision threshold. Both halves' outcomes are available before the test period. This is an internal validation split, not a claim of separate point-in-time deployment between its two halves.
 
-The selected model is not refit on validation/test. Test labels are used only for final reporting and post-selection diagnostics. Do not tune after reading test results; a revised experiment needs a fresh independent evaluation period.
+The selected model is not refit on validation/test. Test labels are used for post-selection reporting and diagnostics. The June 2025 research test was already inspected before this feature revision; it remains useful for a transparent historical comparison, but is not a fresh untouched evaluation. Revised candidates are selected using May validation only. Obtain a fresh independent evaluation period before making an improved-generalization claim.
 
 ## 4. Prediction-time feature policy
 
@@ -52,13 +52,15 @@ The selected model is not refit on validation/test. Test labels are used only fo
 | --- | --- | --- |
 | Posting time | UTC cyclic hour/day, calendar month | Derived from supplied publication time |
 | Video/audio | duration, music_duration, music_original | Content metadata |
-| Caption | length, word count, missing flag, questions, mentions, URL flag | Deterministic draft-text features |
-| Challenges | challenge count | JSON/list parser shared with inference |
+| Caption | length, word count, missing flag, questions, mentions, URL flag; text vocabulary for text candidates | Deterministic statistics or training-fitted TF-IDF |
+| Challenges | challenge count and parsed text for text candidates | JSON/list parser shared with inference |
 | Tagged places | poi_category, poi_tt_type_name_super | Optional content context; not viewer geography |
 
 The dataset does not include edit history. The analysis assumes caption, audio, duration, and tagged-place metadata reflect publication; this cannot be fully verified historically. Mutable creator badges, seller status, post settings, internal quality/taxonomy scores, and creator history are excluded from the initial model to reduce unverifiable timing assumptions.
 
 All five engagement counts, raw identifiers, media URLs, collection/stats timestamps, snapshot ages, age cohorts, cutoffs, and target labels are excluded from predictors. Creator IDs are used only to report a new-creator test subgroup. No target encoding or history aggregation across future rows is performed.
+
+`goal` and optional `audience` guide coaching only and never enter the classifier feature frame. File resolution/audio presence and Gemini observations do not become trained reach predictors. The classifier has no outcome-linked visual/audio embeddings.
 
 ## 5. Preprocessing, fitting, and calibration
 
@@ -66,18 +68,31 @@ Training-only preprocessing:
 
 - Numeric: median imputation with empty columns retained, then standard scaling.
 - Categorical: one-hot encoding, infrequent category grouping, at most 32 categories per raw field, unseen-category handling.
-- Four candidates: constant training-prevalence baseline, regularized logistic regression, random forest, and histogram gradient boosting.
+- Eight candidates: constant training-prevalence baseline, regularized logistic regression, random forest, histogram gradient boosting, caption/hashtag TF-IDF logistic regression, and three TF-IDF-plus-content-metadata logistic variants.
+- Text candidates fit a training-only word vocabulary with unigrams/bigrams, `min_df=5`, `max_df=0.98`, at most 50,000 terms and sublinear term frequency. Text-only logistic uses `C=0.3`; combined variants use `C=0.3`, `1` and `3`.
+- Combined text candidates retain content numeric/categorical fields but omit calendar month and hour/weekday features. Candidate selection compares each complete pipeline on the same validation-selection rows.
+- Text design matrices are reused across regularization candidates rather than refitted repeatedly. Text candidates are skipped when training captions yield no usable vocabulary; the metadata-only candidates remain available.
 - Random seeds: 42. Model parameters are explicit in `src/train.py`; software versions and configuration are saved with the artifact.
 - No oversampling or outcome features are used. Histogram boosting disables internal random early-stopping validation.
 - Logistic sigmoid calibration uses log-odds of raw probabilities on the dedicated calibration partition. The constant baseline remains uncalibrated.
 
 The source shard is read with selected columns. All eligible records determine cutoffs. By default all 229,665 eligible training records fit classifiers; a development cap, if explicitly configured, is recorded.
 
+### Descriptive creator reference
+
+`metadata.creator_reference` is computed from eligible training outcomes before any development row cap. Each supported age band stores its sample size and view quantiles `p10/p25/p50/p75/p90/p95/p99`. Positive-view posts supply likes, comments, shares and saves per 1,000 views with `p25/p50/p75/p90` rate quantiles. Rates exclude missing, nonfinite or negative outcomes rather than treating them as zero.
+
+Additional engagement references group posts by age band and view size: under 1,000; 1,000–9,999; 10,000–99,999; 100,000–999,999; and at least 1 million. These groups require at least 100 training posts. A report can fall back to the pooled supported age-band reference when a size group is too small. No follower count, creator-specific baseline, measured retention or growth trajectory is inferred. These outcome summaries are descriptive lookup evidence; they are excluded from classifier features.
+
+Draft reports use a qualitative historical signal instead of a precise probability. Its ranges come from saved probability quantiles of the later-May validation-selection rows. This describes how the supplied metadata ranks in that historical research task; it does not evaluate the video's creative quality or establish future views. Missing signal metadata receives a limited-evidence fallback.
+
 ## 6. Actual results and interpretation
 
-The default run selected random forest. Its June-post test results are average precision 0.11519, positive prevalence 0.08653, ROC-AUC 0.57331, Brier score 0.08005, precision 0.15092, and recall 0.09944 at the validation-selected threshold of approximately 0.08580. Top-5%-ranked precision is about 0.15644 (lift 1.8079).
+Run `0e302fb1763f` selected `content_logistic_c03`, combining caption/hashtag TF-IDF with content metadata and omitting calendar month/hour/weekday. Its later-May validation-selection average precision is 0.15118 versus 0.10201 for random forest; selection ROC-AUC is 0.72628 and Brier score is 0.04046. Calibration used 14,816 earlier-May rows and selection used 14,817 later-May rows.
 
-This is modest discrimination with substantial errors. A functioning service does not make the model ready for guaranteed or consequential predictions. Calibration plots and subgroup results must accompany interpretation. New-market/year performance is unverified. Test prevalence may drift away from 5% because its thresholds remain frozen.
+The reused June research test has 33,237 posts and positive prevalence 0.08653. Current average precision is 0.17646 (previous random forest 0.11519), ROC-AUC 0.64742 (previous 0.57331), and Brier score 0.07788 (previous 0.08005). At its validation-selected threshold of 0.10888, current precision is 0.24748 and recall is 0.14499. Top-5%-ranked precision is 0.24910 with lift 2.87874.
+
+This improves historical ranking while retaining substantial errors and limited discrimination. It is not a fresh independent test because this research period was already inspected before the feature revision. A functioning service does not make the model ready for guaranteed or consequential predictions. Calibration plots and subgroup results must accompany interpretation. New-market/year performance is unverified. Test prevalence may drift away from 5% because its thresholds remain frozen.
 
 `outputs/run/report.json` is authoritative for the current artifact. Other reports include model comparison, split coverage, age cutoffs, calibration bins, per-post test predictions, age/place/new-creator subgroup metrics, validation permutation importance, and example errors. AUC/AP are null for a single-class subgroup. Metrics distinguish average precision from trapezoidal PR area.
 
@@ -94,17 +109,31 @@ Parquet -> data validation -> availability-filtered snapshot selection
         -> FastAPI -> local browser interface / API clients
 ```
 
-Modules: `config.py`, `data.py`, `features.py`, `evaluation.py`, `model.py`, `train.py`, `research.py`, and `api.py`. Notebooks call these modules instead of reimplementing label logic. The obsolete draft `src/virality_target.py` has been replaced by `src/data.py`; the empty `test.ipynb` was removed.
+Modules include `config.py`, `data.py`, `features.py`, `evaluation.py`, `model.py`, `train.py`, `research.py`, `api.py`, `schemas.py`, `inference.py`, `media.py`, `tiktok.py`, `settings.py`, `http_limits.py`, `security.py` and `security_state.py`. `creator_analytics.py` builds deterministic reports and trusted fact sets; `creator_coach.py` defines the bounded interpretation schema, instructions and evidence validation. Notebooks call these modules instead of reimplementing label logic. The obsolete draft `src/virality_target.py` has been replaced by `src/data.py`; the empty `test.ipynb` was removed.
+
+The buildless UI in `web/` uses shared CSS color/spacing/motion tokens, an inline SVG icon family, and local system fonts. `design-system.html` documents the same components. Client-side navigation supports URL fragments and browser history; forms preserve existing API payloads, reveal invalid optional fields, provide loading/error states and flag results when inputs change. Creator reports keep limitations visible and put detailed model evidence outside the main advice. Ordinary requests time out after 30 seconds; review requests allow up to five minutes. Reduced-motion preferences disable animated transitions and smooth result scrolling.
 
 Artifact serialization uses joblib. Load only a trusted artifact generated by this pipeline, and keep the pinned runtime versions. The loader checks artifact schema and scikit-learn compatibility. Dataset and artifact SHA256 values identify the input and generated model. The run ID ties API evidence to the artifact.
 
 ## 8. API and operational behavior
 
+The commerce extension adds `CommerceContext`, `CommerceSnapshot`, `PerformanceInput` and `CommerceAnalysisInput`. Commerce brief fields are excluded by `PredictionInput.as_frame()`. `POST /api/commerce-report` computes a local funnel report without a model dependency or external provider. `POST /api/benchmark` accepts optional commerce context while retaining the historical comparison contract for audience goals. `GET /api/strategies` and `GET /api/commerce-data` serve reviewed rules and dataset assessments; they do not browse or call Gemini.
+
+`src/commerce.py` calculates ratios only with known nonzero denominators. Conditional Wilson ranges are descriptive and require independent one-outcome-per-exposure trials; repeated events need not satisfy that assumption. The server retains its measurement decision, uncertainty, metrics and primary outcome even when Gemini supplies the prose. Commerce priorities require an applicable curated rule ID and a valid server fact ID. Links are resolved from the registry. Review identities include commerce inputs and the dated strategy/prompt context; legacy stored identities remain intact. Research provenance and the negative validation-only text experiment are documented in [COMMERCE_RESEARCH.md](COMMERCE_RESEARCH.md).
+
 `POST /api/predict` accepts only validated metadata. Extra fields (including outcome counts) are rejected. Posting times must include timezone information; numeric inputs must be finite and bounded. Responses expose historical probability, frozen decision threshold, target definition, run ID, and scope warnings.
 
 `POST /api/benchmark` accepts views, age, and optional engagement counts. It returns a frozen cohort cutoff, observed verdict, reference size, views-to-cutoff ratio, and per-view engagement ratios. Zero-view rates are null; unsupported cohorts return 422. Benchmark engagement does not feed the predictive model.
 
-`GET /api/model` serves artifact evidence. Liveness and readiness are separate; missing/incompatible models return 503 for readiness and prediction. Inputs are not saved by application code. A configurable API key protects POST endpoints; HTML/JS have no embedded secret. Body size is capped at 64 KiB. Public deployment additionally needs TLS, rate limiting, appropriate authentication, and resource limits at the hosting proxy.
+`GET /api/model` serves artifact evidence. Liveness and readiness are separate; missing/incompatible models return 503 for readiness and prediction. A configurable API key protects POST endpoints; HTML/JS have no embedded secret. JSON bodies are capped at 64 KiB; `/api/video` streams multipart input up to 50 MiB plus 64 KiB overhead into a temporary spooled file. Public deployment additionally needs TLS, rate limiting, appropriate authentication, and proxy limits aligned with each endpoint.
+
+`POST /api/video` measures a validated uploaded video with PyAV, derives the metadata signal using the shared inference service and builds a local `creator_report`. Optional consented Gemini interpretation receives the analysis and uploaded media. The local classifier has no trained pixel/audio features. `POST /api/inspect-link` validates TikTok URLs/redirects, retrieves available exact counts/publication time, invokes the benchmark when supported and builds the published-post creator report. It explicitly requests a user snapshot when retrieval is blocked. Optional consented Gemini link interpretation receives text analytics and caption, not linked media. `GET /api/capabilities` exposes limits and provider availability without keys. See [media/link contracts](MEDIA_AND_LINK_ANALYSIS.md).
+
+Both workflows accept a goal (`reach`, `engagement`, `saves` or `shares`) and optional audience context. A creator report contains explained measurements, strengths, at most three prioritized actions and one `next_test`. Main metrics remain server-built; generated text cannot replace measurements, change model output or prove causal improvements. Existing technical API fields remain for compatibility, while the browser uses the plain-language report as its primary result.
+
+Security state is stored in a private SQLite database: parameterized queries coordinate per-client/global rate counters, atomic Gemini reservations, daily attempt allowance and reusable results across restarts. A provider attempt requires the shared server key and consent. Page loads never invoke Gemini. New coaching identities include request kind, relevant analytics, goal/audience and model/prompt/principal context; legacy raw-video review records retain their original identities. Failed and interrupted reservations do not silently trigger another provider attempt. Preserve the state volume and use the documented operator CLI for deliberate retries. See [security scope and limits](SECURITY.md).
+
+Native parsing/decoding runs in a child process with a 12-second parent deadline and Linux CPU/address-space bounds. The deployment adds proxy request/connection timeouts, resource limits, exact trusted forwarding addresses, host/origin validation and production schema disabling. Dependency auditing now runs in CI. These controls reduce resource/injection risks; they do not establish immunity to volumetric DDoS or arbitrary multimodal prompt injection. The LLM has no tools and its output cannot issue SQL, change model predictions, or execute application actions.
 
 ## 9. Verification and reproducibility
 

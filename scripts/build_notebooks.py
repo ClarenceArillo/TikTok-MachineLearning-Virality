@@ -100,7 +100,7 @@ display(training.groupby("viral")[outcome_names].median())
 print("Raw creator IDs, outcome counts, quality scores, and snapshot ages are absent from features:")
 print(features.columns.tolist())''', "Likes, comments, shares, and saves are recorded after posting and remain outside the predictors. Creator status at publication and vq_score availability cannot be verified, so they are also excluded from the first model."),
     ])
-    save("03_model_preparation.ipynb", "03 - Target and model preparation", "Construct point-in-time splits, frozen age-band targets, and the explicit feature matrix. This notebook inspects preparation without fitting a classifier.", [
+    save("03_model_preparation.ipynb", "03 - Target and model preparation", "Construct point-in-time splits, frozen age-band targets, metadata baselines, and the caption-plus-metadata feature frame. This notebook inspects preparation without fitting a classifier or vocabulary.", [
         ("Set up paths", "Use the shared default experiment configuration.", SETUP, "Changing configs/default.json changes the reproducible experiment; it does not silently modify any raw data."),
         ("Select snapshots at the split boundaries", "Training labels must be available before May; validation labels before June. Resolve repeated posts independently within each availability window.", '''from src.data import read_dataset, prepare_records, split_records, fit_cutoffs, describe_splits
 prepared = prepare_records(read_dataset(resolve(config.dataset)))
@@ -115,17 +115,26 @@ validation_rows = label_records(splits.validation, cutoffs).dropna(subset=["vira
 test_rows = label_records(splits.test, cutoffs).dropna(subset=["viral"])
 display(cutoffs)
 print("Labeled rows:", len(train_rows), len(validation_rows), len(test_rows))''', "The 95th-percentile rule is fitted once on training. Validation/test prevalence is allowed to differ from 5%; recalculating their percentiles would change the evaluation question using held-out outcomes."),
-        ("Build aligned feature matrices", "Derive content and posting-time features with the same function used by the API. Numeric imputation, scaling, and category handling are learned later on training only.", '''from src.features import build_features, FEATURES
-X_train, X_validation, X_test = [build_features(rows) for rows in [train_rows, validation_rows, test_rows]]
+        ("Build content and metadata feature matrices", "Use the shared content feature builder and compare the columns consumed by the selected content model with the original metadata baselines. Preprocessing is learned later on training only.", '''from src.features import build_content_features, build_features, CONTENT_FEATURES, FEATURES, RAW_FEATURES
+X_train, X_validation, X_test = [build_content_features(rows) for rows in [train_rows, validation_rows, test_rows]]
 y_train, y_validation, y_test = [rows["viral"].astype(int) for rows in [train_rows, validation_rows, test_rows]]
-print("Feature shapes:", X_train.shape, X_validation.shape, X_test.shape)
+print("Shared serving frame shapes:", X_train.shape, X_validation.shape, X_test.shape)
 print("Aligned train indexes:", X_train.index.equals(y_train.index))
-display(X_train.head())
-print("Feature allowlist:", FEATURES)''', "Each matrix has identical columns and row alignment. Outcomes, snapshot-age context, raw identifiers, creator badges, internal platform scores, and post-publication settings cannot enter through the feature builder."),
+display(X_train[CONTENT_FEATURES].head())
+print("Publication-time raw allowlist:", RAW_FEATURES)
+print("Selected content model columns:", CONTENT_FEATURES)
+print("Metadata baseline columns:", FEATURES)
+print("Metadata-only training shape:", build_features(train_rows).shape)''', "The serving frames have identical columns and aligned rows. The current combined model consumes caption/hashtag text plus nine numeric and three categorical features; it omits month, hour, and weekday. Original metadata baselines use 17 engineered columns. TF-IDF vocabulary, imputation, scaling, and categories are fitted on training alone in notebook 04."),
+        ("Verify that observed outcomes cannot change features", "Change recorded outcomes on a small copy and assert that the publication-time content features remain identical.", '''from src.data import OUTCOMES
+sample = train_rows.head(10).copy()
+original_features = build_content_features(sample)
+sample[OUTCOMES] = 999999999
+pd.testing.assert_frame_equal(original_features, build_content_features(sample))
+print("PASS: changing views, likes, comments, shares, and saves leaves all prediction features unchanged")''', "The predictor reads only the publication-time allowlist. Observed outcomes, snapshot-age context, raw identifiers, creator badges, internal platform scores, and post-publication settings cannot enter through this builder. Outcome counts remain available separately for target construction and descriptive creator comparisons."),
     ])
-    save("04_model_training.ipynb", "04 - Train, calibrate, and select", "Run the reusable training pipeline when requested, then inspect its saved selection evidence. The final test is never used to choose a model, calibrator, or decision threshold.", [
+    save("04_model_training.ipynb", "04 - Train, calibrate, and select", "Compare candidates using training records and separate May calibration and selection subsets. The June research holdout was examined in earlier work and is reported without using it to choose this upgrade.", [
         ("Set up paths", "Use the same configuration and outputs as the command-line trainer.", SETUP, "The trained artifact contains preprocessing, the selected classifier, its calibrator, cutoffs, and experiment metadata together."),
-        ("Run or inspect the reproducible experiment", "Set RUN_TRAINING to True to reproduce training. The default loads the existing real-data artifact and does not repeat test evaluation.", '''RUN_TRAINING = False
+        ("Run or inspect the reproducible experiment", "Set RUN_TRAINING to True to reproduce the experiment. The default reads the existing real-data artifact without retraining or repeating holdout predictions.", '''RUN_TRAINING = False
 from src.model import load_bundle
 from src.train import train
 if RUN_TRAINING:
@@ -133,10 +142,11 @@ if RUN_TRAINING:
 else:
     bundle = load_bundle(resolve(config.model))
 report = bundle.metadata
+print("Run ID:", report["run_id"])
 print("Selected:", report["selected_model"])
 print("Fitted records:", report["fitted_rows"])
 print("Dataset SHA256:", report["dataset_sha256"])
-display(pd.DataFrame(report["comparison"]).drop(columns="confusion_matrix"))''', "Four candidates are compared: prevalence, logistic regression, random forest, and histogram gradient boosting. The default real-data run selects random forest by validation average precision. This selection does not use test scores."),
+display(pd.DataFrame(report["comparison"]).drop(columns="confusion_matrix"))''', "Eight candidates are compared: prevalence, metadata logistic regression, random forest, histogram gradient boosting, caption-only TF-IDF logistic regression, and three caption-plus-metadata logistic settings. Run 0e302fb1763f selects the combined model with C=0.3: later-May average precision is 0.151 versus 0.102 for random forest. Caption and hashtag vocabulary is learned from training alone; combined candidates omit month, hour, and weekday. The improvement is in historical ranking, not guaranteed reach."),
         ("Review calibration and decision rules", "Validation is split into separate earlier calibration and later selection subsets. Fit a sigmoid calibrator on the first; select the model and F1 decision threshold on the second.", '''print("Calibration rows:", report["validation_calibration_rows"])
 print("Selection rows:", report["validation_selection_rows"])
 print("Validation-selected decision threshold:", report["decision_threshold"])
@@ -149,10 +159,16 @@ axis.set_title("Validation permutation importance")
 fig.tight_layout()
 fig.savefig(FIGURE_DIR / "validation_importance.png", dpi=120)
 plt.show()''', "These are model associations, not causal edit recommendations. Correlated predictors can share importance, and small or negative values can reflect sampling variability. The report uses permutation importance rather than claiming SHAP or causal explanations were implemented."),
+        ("Review the creator comparison references", "Inspect view ranges and engagement reference coverage learned only from eligible training posts. These summaries support post-publication comparisons.", '''reference = report["creator_reference"]
+rows = [{"age_band": band, "training_posts": group["rows"], "median_views": group["views"]["p50"], "top_5_percent_views": group["views"]["p95"]} for band, group in reference["age_bands"].items()]
+display(pd.DataFrame(rows))
+print("Detailed age-and-view groups:", len(reference["engagement_groups"]))
+print("Training positive rate:", report["training_positive_rate"])
+display(pd.Series(report["validation_probability_quantiles"], name="May selection probability"))''', "All 229,665 training posts support seven age references; 20 age-and-view-size groups contain at least 100 posts. Likes, comments, shares, and saves per 1,000 views describe observed response and never enter the publication-time classifier. Sparse detailed groups fall back to the broader age reference. Selection probability quantiles support qualitative draft signals, not promises of a particular view count."),
     ])
-    save("05_model_evaluation.ipynb", "05 - Locked temporal evaluation", "Inspect the saved June-post holdout after model selection. This is reporting from a single locked run, not an opportunity to tune against the test.", [
-        ("Set up paths and load saved evidence", "Read the selected artifact's metadata; do not fit or select models in this notebook.", SETUP + '\nfrom src.model import load_bundle\nreport = load_bundle(resolve(config.model)).metadata', "The report is attached to the exact model artifact, with run ID and dataset hash. Historical estimates remain conditional on the sampled dataset and its observation process."),
-        ("Compare test metrics with the prevalence baseline", "Average precision measures rare-class ranking; Brier score and log loss assess probability quality. Precision and recall use the frozen validation threshold.", '''display(pd.DataFrame({"selected_model": report["test_metrics"], "prevalence_baseline": report["test_prevalence_baseline"]}))''', "The default random forest achieves about 0.115 average precision on a test set with 0.087 positive prevalence, and about 0.573 ROC-AUC. This is modest discrimination, not evidence of highly accurate virality prediction. At the chosen threshold, precision is about 0.151 and recall about 0.099."),
+    save("05_model_evaluation.ipynb", "05 - Historical temporal evaluation", "Inspect the saved June research holdout after validation selection. June was examined before this upgrade, so these results are a reused research check. A new future sample is needed for independent validation.", [
+        ("Set up paths and load saved evidence", "Read the selected artifact's metadata; do not fit or select models in this notebook.", SETUP + '\nfrom src.model import load_bundle\nreport = load_bundle(resolve(config.model)).metadata\nprint("Run ID:", report["run_id"])\nprint(report["evaluation_status"])', "The report is attached to the exact model artifact, with run ID and dataset hash. Candidate choice, sigmoid calibration, and the decision threshold use May validation only. Historical June estimates remain conditional on the sampled dataset and its observation process; they are not a fresh independent test."),
+        ("Compare research holdout metrics with the prevalence baseline", "Average precision measures rare-class ranking; Brier score and log loss assess probability quality. Precision and recall use the frozen May validation threshold.", '''display(pd.DataFrame({"selected_model": report["test_metrics"], "prevalence_baseline": report["test_prevalence_baseline"]}))''', "Run 0e302fb1763f achieves average precision 0.176 on 33,237 June posts with 0.087 positive prevalence; ROC-AUC is 0.647 and Brier score is 0.078. The prior random forest scored 0.115 average precision. At the validation-selected threshold, precision is 0.247 and recall is 0.145, so most high-reach posts are still missed. This supports a limited historical signal, not highly accurate virality or future-view prediction."),
         ("Plot precision-recall and calibration", "Use the already saved test predictions to visualize ranking and reliability without changing the model.", '''from sklearn.metrics import PrecisionRecallDisplay
 predictions = pd.read_csv(RUN_DIR / "test_predictions.csv")
 calibration = pd.read_csv(RUN_DIR / "calibration.csv")
@@ -162,7 +178,7 @@ axes[0].axhline(predictions["viral"].mean(), linestyle="--", color="#999999", la
 axes[0].legend()
 axes[1].plot(calibration["mean_probability"], calibration["observed_rate"], marker="o", color="#146450")
 axes[1].plot([0, 1], [0, 1], linestyle="--", color="#999999")
-axes[1].set(xlabel="Mean predicted probability", ylabel="Observed positive rate", title="Test calibration")
+axes[1].set(xlabel="Mean predicted probability", ylabel="Observed positive rate", title="Reused June research calibration")
 fig.tight_layout()
 fig.savefig(FIGURE_DIR / "test_evaluation.png", dpi=120)
 plt.show()
@@ -178,17 +194,17 @@ display(pd.Series(report["limitations"]))''', "Single-class or sparse groups can
         ("Run an in-process API prediction", "Test readiness and predict from the supplied example payload using the trained model.", '''from fastapi.testclient import TestClient
 from src.api import create_app
 payload = json.loads((PROJECT_ROOT / "examples/prediction.json").read_text())
-with TestClient(create_app(resolve(config.model))) as client:
+with TestClient(create_app(resolve(config.model)), base_url="http://localhost") as client:
     print("Readiness:", client.get("/health/ready").json())
     response = client.post("/api/predict", json=payload)
     response.raise_for_status()
-    display(pd.Series(response.json()))''', "The response is a historical metadata estimate with explicit scope warnings. Inputs do not include views or engagement, and the software does not claim to inspect uploaded video pixels or audio."),
+    display(pd.Series(response.json()))''', "This endpoint returns a historical metadata estimate with explicit scope warnings. Inputs do not include views or engagement. Uploaded-file inspection and optional Gemini content review are exercised in notebook 07."),
         ("Check observed reach against a reference cohort", "Use outcomes only in the separate post-publication endpoint.", '''snapshot = json.loads((PROJECT_ROOT / "examples/benchmark.json").read_text())
-with TestClient(create_app(resolve(config.model))) as client:
+with TestClient(create_app(resolve(config.model)), base_url="http://localhost") as client:
     response = client.post("/api/benchmark", json=snapshot)
     response.raise_for_status()
     display(pd.Series(response.json()))''', "This is an observed snapshot comparison. Engagement rates are descriptive ratios, not inputs to the pre-publication classifier. Unsupported age cohorts return an explicit validation error rather than a fabricated cutoff."),
-        ("Confirm input guards and launch commands", "Check that a future-outcome field cannot be submitted as a prediction input, then display reproducible commands.", '''with TestClient(create_app(resolve(config.model))) as client:
+        ("Confirm input guards and launch commands", "Check that a future-outcome field cannot be submitted as a prediction input, then display reproducible commands.", '''with TestClient(create_app(resolve(config.model)), base_url="http://localhost") as client:
     invalid = client.post("/api/predict", json={**payload, "play_count": 1000000})
     print("Outcome field rejected:", invalid.status_code == 422)
 print("Local: python -m uvicorn src.api:app --host 127.0.0.1 --port 8000")
@@ -198,5 +214,60 @@ print("See doc/DEPLOYMENT.md for configuration and rollout checks.")''', "A read
     ])
 
 
+def build_media_notebook():
+    save("07_video_and_link_analysis.ipynb", "07 - Creator video and performance reports", "Turn uploaded drafts and published snapshots into a focused improvement plan using the real model and shared API. This notebook makes no paid Gemini requests.", [
+        ("Set up shared paths", "Use the trained artifact and shared serving code.", SETUP, "This notebook exercises serving behavior. It does not refit the classifier, recalculate cutoffs, or tune against the reused research holdout."),
+        ("Build a draft improvement plan", "Upload a real three-second software test clip and read the creator report: limited historical signal, priorities and one next test.", '''import os
+import tempfile
+from fastapi.testclient import TestClient
+from scripts.create_sample_video import make_sample_video
+from src.api import create_app
+from src.settings import MediaSettings
+from src.security import SecuritySettings
+
+video_path = make_sample_video(PROJECT_ROOT / "outputs/demo-video.mp4")
+context = {"scheduled_at": "2026-11-16T18:00:00+08:00", "caption": "A synthetic software test clip", "goal": "saves", "audience": "New creators"}
+test_state = tempfile.TemporaryDirectory()
+security = SecuritySettings(state_path=Path(test_state.name) / "security.sqlite3")
+application = create_app(resolve(config.model), media_settings=MediaSettings(), security_settings=security)
+headers = {"X-API-Key": os.getenv("VIRALITY_API_KEY", "")}
+with TestClient(application, base_url="http://localhost", headers=headers) as client:
+    with video_path.open("rb") as stream:
+        response = client.post("/api/video", files={"video": ("demo.mp4", stream, "video/mp4")}, data={"context": json.dumps(context)})
+    response.raise_for_status()
+    result = response.json()
+draft_report = result["creator_report"]
+print(draft_report["headline"])
+display(pd.DataFrame(draft_report["metrics"]))
+display(pd.DataFrame(draft_report["priorities"]))
+display(pd.Series(draft_report["next_test"]))
+print("AI status:", draft_report["ai_status"])''', "The report offers focused next steps without treating probability as creative quality. The model uses caption text, duration and post details; it cannot judge the actual opening or sound. Synthetic noise is a software fixture, not meaningful performance evidence. Gemini receives no upload here; scene-specific creative review needs explicit consent."),
+        ("Separate published reach from viewer response", "Simulate blocked retrieval, then supply views, shares, saves and comments from the same snapshot. Training references describe sampled posts, not a creator's usual audience.", '''import httpx
+transport = httpx.MockTransport(lambda request: httpx.Response(403))
+application = create_app(resolve(config.model), media_settings=MediaSettings(), http_transport=transport, security_settings=security)
+link = "https://www.tiktok.com/@example/video/6718335390845095173"
+with TestClient(application, base_url="http://localhost", headers=headers) as client:
+    blocked = client.post("/api/inspect-link", json={"url": link})
+    blocked.raise_for_status()
+    supplied = client.post("/api/inspect-link", json={"url": link, "goal": "saves", "snapshot": {"views": 10000, "age_days": 10, "likes": 500, "shares": 20, "saves": 10, "comments": 5}})
+    supplied.raise_for_status()
+print("Without verified counts:", blocked.json()["status"])
+print("Snapshot provenance:", supplied.json()["snapshot_source"])
+published_report = supplied.json()["creator_report"]
+print(published_report["headline"])
+display(pd.DataFrame(published_report["metrics"]))
+display(pd.DataFrame(published_report["priorities"]))
+display(pd.Series(published_report["next_test"]))''', "Modest views can coexist with strong sharing or saving. Response rates use training-only references for age and, when supported, view-count group. Missing counts stay unknown, and small samples are not treated as reliable patterns. The manual snapshot is labeled user_supplied. A link review cannot watch the clip or diagnose a retention problem."),
+        ("Understand optional interpretation and cost controls", "Read non-secret capabilities. Gemini receives computed analytics plus either the uploaded clip or published caption/counts, only after explicit consent.", '''with TestClient(application, base_url="http://localhost", headers=headers) as client:
+    display(pd.Series(client.get("/api/capabilities").json()))
+print("Set GEMINI_API_KEY, GEMINI_MODEL and a strong VIRALITY_API_KEY in the root .env, then restart.")
+print("Choose Improve a draft or Review a TikTok post. Gemini is unchecked by default.")
+print("Refresh/startup never calls Gemini; matching saved analyses reuse their durable result.")
+print("Changed content, goal/audience, meaningful analytics or model can create new consented work.")
+test_state.cleanup()''', "Gemini explains supported evidence and proposes at most three priorities and one test. Uploaded observations require valid timestamps; published advice uses caption/counts only. AI cannot replace server-built metrics, and invalid output falls back to analytics. Durable reservations, a shared daily cap and no automatic retries protect paid work across refreshes/restarts. Provider behavior is mock-tested; live advice quality and quota require a configured Google API project."),
+    ])
+
+
 if __name__ == "__main__":
     main()
+    build_media_notebook()

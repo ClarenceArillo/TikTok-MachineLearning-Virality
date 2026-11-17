@@ -22,16 +22,17 @@ The default run is a research baseline with modest accuracy. Decide whether its 
 python -m uvicorn src.api:app --host 127.0.0.1 --port 8000
 ```
 
-Visit `http://127.0.0.1:8000`. The metadata model and benchmark run entirely locally. Captions/outcomes are not persisted by application code. Hosting access logs can still contain operational information, so configure their retention deliberately.
+Visit `http://127.0.0.1:8000`. The metadata model and benchmark run entirely locally. Optional Gemini reviews persist their result text and content/request identifiers in a private state file to avoid duplicate provider requests. Original video files are not retained. Hosting access logs can still contain operational information, so configure their retention deliberately. See [security and cost controls](SECURITY.md).
 
 Optional settings (PowerShell):
 
 ```powershell
 $env:VIRALITY_MODEL_PATH = 'models/virality.joblib'
 $env:VIRALITY_API_KEY = 'replace-with-a-long-random-secret'
+$env:SECURITY_STATE_PATH = 'state/security.sqlite3'
 ```
 
-Set these before starting the process. Do not commit real secrets. `.env.example` is documentation, not an automatically loaded settings file. The browser's connection settings accept the same API key and keep it in memory until the page closes. Programmatic clients send `X-API-Key`.
+Set these before starting the process or use the repository-root `.env` file, which loads automatically without overriding existing environment variables. `.env.example` is a template, not a live configuration file. Do not commit real secrets. The browser's connection settings accept VIRALITY_API_KEY and keep it in page memory. Programmatic clients send `X-API-Key`. Set `GEMINI_API_KEY` and a video-capable `GEMINI_MODEL` server-side to enable the optional reviewer; Gemini review always requires the server access key. `TIKTOK_ACCESS_TOKEN` optionally enables authorized own-video queries. A blank server key is restricted to loopback development for the non-provider workflows.
 
 ## 3. Build and run the container
 
@@ -39,16 +40,16 @@ Requires a working Docker daemon and access to the pinned package versions for t
 
 ```powershell
 docker build -t tiktok-reach-lab .
-docker run --rm -p 127.0.0.1:8000:8000 tiktok-reach-lab
+docker run --rm -p 127.0.0.1:8000:8000 --env VIRALITY_API_KEY --env SECURITY_STATE_PATH=/app/state/security.sqlite3 --volume reach-lab-security:/app/state tiktok-reach-lab
 ```
 
 For a configured key, set it locally then forward it without putting its value in the command:
 
 ```powershell
-docker run --rm -p 127.0.0.1:8000:8000 --env VIRALITY_API_KEY tiktok-reach-lab
+docker run --rm -p 127.0.0.1:8000:8000 --env VIRALITY_API_KEY --env SECURITY_STATE_PATH=/app/state/security.sqlite3 --volume reach-lab-security:/app/state tiktok-reach-lab
 ```
 
-The image uses a non-root account, a single Uvicorn worker, and capped numeric-library threads. It copies the artifact into the image and excludes the dataset, notebooks, reports containing post IDs, and development packages. The health check calls artifact readiness.
+The image uses a non-root account, a single Uvicorn worker, and capped numeric-library threads. It copies the artifact into the image and excludes the dataset, notebooks, reports containing post IDs, and development packages. The health check calls artifact readiness. Preserve the named state volume: it contains rate counters, daily provider budgets, and completed/uncertain review records. Removing it can allow a later submission to trigger a new provider call. App restarts and browser refreshes do not themselves call Gemini.
 
 Run `powershell -File scripts/verify_container.ps1` for the automated build/start/API-check/cleanup workflow. It requires free loopback port 18080 and previously executed notebooks. The same API checks can be run against an existing instance with `python scripts/verify_project.py --base-url http://127.0.0.1:18080`.
 
@@ -56,26 +57,62 @@ Use immutable image tags/digests for rollout. If you need a mounted artifact, pr
 
 ## 4. Hosting contract
 
-Deploy this Python container to a host supporting long-running HTTP services, not a static-only or Cloudflare Worker runtime. Start with one worker and measure memory/latency before scaling. The service does not require a database or writable user-data volume. Keep model inputs and API on the same origin.
+Deploy this Python container to a host supporting long-running HTTP services, not a static-only or Cloudflare Worker runtime. The security and review state uses a private SQLite file and therefore requires a durable writable state volume. Use one worker with this deployment and keep the UI and API on the same origin. Before adding replicas, move counters, job claims, budgets, and results to a suitable shared transactional service; independent files per replica would multiply budgets and can duplicate provider calls.
 
-For access beyond localhost, configure HTTPS, authentication appropriate to your users, reverse-proxy request limits/timeouts, and rate limiting. The built-in shared key is suitable for a private prototype, not a full multi-user account system. Keep its model artifact private, prevent arbitrary model-path overrides by clients, and do not expose a training endpoint. Set a 64 KiB body limit at the proxy as well as in the application.
+For access beyond localhost, configure HTTPS, authentication appropriate to your users, reverse-proxy request limits/timeouts, and rate limiting. The built-in shared key is suitable for a private prototype, not a full multi-user account system. Keep its model artifact private, prevent arbitrary model-path overrides by clients, and do not expose a training endpoint. Use a **50 MiB + 64 KiB multipart body limit for /api/video** and **64 KiB for JSON endpoints**. Allow up to five minutes for an opted-in Gemini review. Only two video analyses and eight link inspections run concurrently per worker; further requests return 429. Temporary uploads use the OS temp directory; a read-only container needs a writable `/tmp` (for example `--tmpfs /tmp:rw,size=256m`). Size the temporary storage for concurrent uploads.
+
+Pass provider configuration to the container as environment variables or a read-only secret mount. The Docker build excludes `.env`; a host `.env` is not automatically copied into the image. For example, forward preconfigured variables with `--env GEMINI_API_KEY --env GEMINI_MODEL --env TIKTOK_ACCESS_TOKEN`. An enabled provider may incur its own API usage; uploading locally does not call Gemini until consent is selected. The Gemini student subscription and Developer API project have separate quotas.
 
 Readiness: `GET /health/ready` must return 200 and the expected run ID. Liveness: `GET /health/live` indicates the process is running even when the model is unavailable. Missing/incompatible artifacts return 503 rather than a fake score. `GET /api/model` returns public aggregate evidence, not raw test-post IDs.
 
-## 5. Rollout checks
+## 5. Private proxy deployment
+
+The supplied `deploy/compose.yaml` runs a single application worker behind a non-root Nginx proxy with per-IP/global traffic and connection limits. Only `127.0.0.1:8080` is published. The app has a read-only filesystem, dropped capabilities, no-new-privileges, PID/memory/CPU limits, a 256 MiB temporary filesystem, and its persistent state volume. Its internal port is not published.
+
+Set a strong `VIRALITY_API_KEY` of at least 32 characters in the explicit environment file or shell. Set `ALLOWED_HOSTS` to the actual application hostname plus any intentional local hostnames. Then, from the repository root:
+
+```powershell
+docker compose --env-file .env -f deploy/compose.yaml config --quiet
+docker compose --env-file .env -f deploy/compose.yaml up --build -d
+```
+
+Open `http://localhost:8080` for this private-host demonstration and enter the server access key in connection settings. `config --quiet` validates Compose without printing interpolated secrets. Keep `.env` private. The fixed proxy address is `172.30.0.2`; Uvicorn trusts forwarded headers only from that address. If the subnet conflicts with the host environment, change the Compose addresses and Uvicorn trust setting together. Nginx preserves the original Host including its port, replaces forwarding headers, and sends the real connection address to Python.
+
+This HTTP listener is not an Internet-facing configuration. Before exposing the service, terminate TLS in Nginx or place a trusted HTTPS edge in front of it with verified scheme forwarding. Configure any upstream real-IP trust only for that edge's exact IP ranges; do not accept user-supplied forwarding headers as authoritative. Unsafe browser requests are checked against the complete effective origin: scheme and host:port must match. The supplied proxy sets `X-Forwarded-Proto` to its own `$scheme`, so an HTTPS edge in front of the unmodified HTTP listener would produce an origin mismatch and HTTP 403. Terminating TLS in Nginx with the fragment below preserves the scheme naturally. If a separate edge terminates TLS, accept its forwarded protocol only from a firewall-restricted, explicitly trusted connection, and forward the validated original scheme and Host consistently. Network-level DDoS filtering and an edge request limit are still required for public availability.
+
+For TLS directly in Nginx, mount a valid certificate/key read-only with permissions readable by the proxy service account, replace the private `listen 8080` directive with a TLS listener, and publish only that listener. A relevant server-block fragment is:
+
+```nginx
+listen 8443 ssl;
+server_name your.actual.hostname;
+ssl_certificate /etc/nginx/tls/fullchain.pem;
+ssl_certificate_key /etc/nginx/tls/privkey.pem;
+ssl_protocols TLSv1.2 TLSv1.3;
+add_header Strict-Transport-Security "max-age=31536000" always;
+```
+
+This fragment requires your real hostname/certificates, a corresponding read-only mount and port mapping, and the same existing proxy locations/limits. Do not enable HSTS for the private HTTP demo. Use an immutable verified Nginx image digest for a public rollout after validating the selected image/configuration. The supplied `stable-alpine` tag is a convenient local starting point, not an immutable production release.
+
+The proxy logs method, path without query strings, status, and timing. It does not log request bodies or API-key headers. Review both proxy and app logs before forwarding them to a third party. Do not run `docker compose down --volumes` if you want review reuse and budget history to survive.
+
+## 6. Rollout checks
 
 1. Confirm readiness and model run ID.
 2. Submit `examples/prediction.json`; confirm finite probability and scope warnings.
 3. Submit `examples/benchmark.json`; confirm the matching supported cohort.
 4. Submit a prediction with `play_count`; confirm 422.
 5. If a key is configured, confirm unauthenticated POST requests return 401.
-6. Open the UI at desktop/mobile widths; ensure estimates, comparison, evidence, and error states are usable.
+6. Open the UI at desktop/mobile widths; ensure draft and link creator reports show useful actions, explained measurements, one next test, scope cautions and provider/error states.
 7. Monitor error rate, request latency, memory, input distribution changes, and feedback. Do not treat increased traffic as evidence of model accuracy.
+8. Submit the same consented review again and verify it reuses the completed record without another Gemini attempt. Restart the service with its state volume and verify reuse again.
+9. Confirm bursts receive 429/Retry-After, cross-origin unsafe requests are rejected, and forwarded headers cannot change client identity from an untrusted connection.
+10. Confirm a pending/uncertain provider record is not automatically retried, and that the configured daily new-call budget stops further provider attempts.
+11. With provider mocks or a deliberately consented live request, verify draft interpretation receives the uploaded file and analysis, while link interpretation receives caption/statistics only. Confirm a provider failure retains the local report and no generated text replaces measured counts.
 
-## 6. Rollback and retraining
+## 7. Rollback and retraining
 
-Roll back the complete container/image and artifact together; verify the previous run ID through readiness. Do not replace only a classifier while retaining another run's preprocessing or cutoff tables.
+Roll back the complete container/image and artifact together; verify the previous run ID through readiness. Preserve and back up the compatible private security-state volume as well. Do not replace only a classifier while retaining another run's preprocessing or cutoff tables. Never delete uncertain provider reservations as a routine retry step: a provider may already have processed or billed the request.
 
-Retraining is an offline CLI operation. Preserve previous outputs before running it, since the default paths represent the current run. If changing feature/model choices after reading the test, obtain a new independent holdout before making an improved-generalization claim. Collect aligned fixed-age outcomes and richer audience context for the next data iteration.
+Retraining is an offline CLI operation. The training command archives the previous artifact and report under ignored `outputs/archive/` before replacing them. Preserve the complete prior run separately if you need all diagnostic CSVs and manifests, since the default output paths represent the current run. If changing feature/model choices after reading the test, obtain a new independent holdout before making an improved-generalization claim. Collect aligned fixed-age outcomes and richer audience context for the next data iteration.
 
 No cloud account, public deployment, commercial data permission, or production traffic has been provisioned by these scripts. A Dockerfile is deployment packaging; only an actual build/run on the deployment host verifies container compatibility there.
