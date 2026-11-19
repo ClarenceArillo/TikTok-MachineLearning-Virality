@@ -22,7 +22,7 @@ The default run is a research baseline with modest accuracy. Decide whether its 
 python -m uvicorn src.api:app --host 127.0.0.1 --port 8000
 ```
 
-Visit `http://127.0.0.1:8000`. The metadata model and benchmark run entirely locally. Optional Gemini reviews persist their result text and content/request identifiers in a private state file to avoid duplicate provider requests. Original video files are not retained. Hosting access logs can still contain operational information, so configure their retention deliberately. See [security and cost controls](SECURITY.md).
+Visit `http://127.0.0.1:8000` for the public landing page, then open the workspace. In local mode, account sign-in is optional and the local development workspace is available at `/dashboard`. The metadata model and benchmark run locally. Optional Gemini reviews persist result text and content/request identifiers in a private state file to avoid duplicate provider requests. Original video files are not retained. Hosting access logs can still contain operational information, so configure their retention deliberately. See [security and cost controls](SECURITY.md).
 
 Optional settings (PowerShell):
 
@@ -32,7 +32,22 @@ $env:VIRALITY_API_KEY = 'replace-with-a-long-random-secret'
 $env:SECURITY_STATE_PATH = 'state/security.sqlite3'
 ```
 
-Set these before starting the process or use the repository-root `.env` file, which loads automatically without overriding existing environment variables. `.env.example` is a template, not a live configuration file. Do not commit real secrets. The browser's connection settings accept VIRALITY_API_KEY and keep it in page memory. Programmatic clients send `X-API-Key`. Set `GEMINI_API_KEY` and a video-capable `GEMINI_MODEL` server-side to enable the optional reviewer; Gemini review always requires the server access key. `TIKTOK_ACCESS_TOKEN` optionally enables authorized own-video queries. A blank server key is restricted to loopback development for the non-provider workflows.
+Set these before starting the process or use the repository-root `.env` file, which loads automatically without overriding existing environment variables. `.env.example` is a template, not a live configuration file. Do not commit real secrets. The browser connection setting accepts `VIRALITY_API_KEY` in page memory; programmatic clients send `X-API-Key`. A production OAuth session also authorizes browser POST requests. Set `GEMINI_API_KEY` and a video-capable `GEMINI_MODEL` server-side to enable the optional reviewer; Gemini review always requires a server access key and explicit consent. `TIKTOK_ACCESS_TOKEN` is a separate optional operator-configured Display API token. A blank server key is restricted to loopback development.
+
+### Production account sign-in
+
+Production starts only with both identity providers configured and the app served from HTTPS. Register these exact redirect URIs in Google Cloud and the TikTok Login Kit product:
+
+```text
+https://YOUR_HOST/auth/callback/google
+https://YOUR_HOST/auth/callback/tiktok
+```
+
+Set `APP_ENV=production`, `PUBLIC_BASE_URL=https://YOUR_HOST` (origin only), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`, the legal/business `CONTROLLER_NAME`, and a monitored `PRIVACY_CONTACT_EMAIL`. Keep `VIRALITY_API_KEY` at least 32 characters, and set `ALLOWED_HOSTS` to the actual host. Both providers and controller/contact details must be configured: the app fails closed instead of displaying fake/partial sign-in or an unidentified controller. `AUTH_STATE_PATH` points to the durable `identity.sqlite3`; keep it on the private persistent state volume along with `SECURITY_STATE_PATH`.
+
+Google login requests only OpenID identity and profile scopes, uses authorization code + PKCE S256, state and a replay-protected nonce, and validates the signed ID token on the server. TikTok Web Login Kit uses a browser-bound one-time state and asks only for the basic identity scope. No password or provider token is stored. Login identifies the user; it does not connect TikTok Shop, retrieve private analytics, or retain TikTok video permissions. Provider app registration, consent screen settings, callback allowlisting and any provider review/approval remain operator tasks. See [Google's OIDC validation requirements](https://developers.google.com/identity/openid-connect/openid-connect) and [TikTok Login Kit Web](https://developers.tiktok.com/docs/en/login-kit-web).
+
+The landing page, login page, `/privacy`, and `/terms` are public; `/dashboard` and browser write APIs require an authenticated production session. The pages disclose known processing, but the operator must review them against the real controller, lawful basis, processors, retention, data-rights channel, DPO/contact duties and markets before launch. Code cannot certify compliance with the Philippine Data Privacy Act, consumer/ad rules, or TikTok policies. The public policy is not a substitute for a jurisdiction-specific legal review. The app requires `PRIVACY_CONTACT_EMAIL` at production startup to avoid publishing a placeholder.
 
 ## 3. Build and run the container
 
@@ -59,7 +74,7 @@ Use immutable image tags/digests for rollout. If you need a mounted artifact, pr
 
 Deploy this Python container to a host supporting long-running HTTP services, not a static-only or Cloudflare Worker runtime. The security and review state uses a private SQLite file and therefore requires a durable writable state volume. Use one worker with this deployment and keep the UI and API on the same origin. Before adding replicas, move counters, job claims, budgets, and results to a suitable shared transactional service; independent files per replica would multiply budgets and can duplicate provider calls.
 
-For access beyond localhost, configure HTTPS, authentication appropriate to your users, reverse-proxy request limits/timeouts, and rate limiting. The built-in shared key is suitable for a private prototype, not a full multi-user account system. Keep its model artifact private, prevent arbitrary model-path overrides by clients, and do not expose a training endpoint. Use a **50 MiB + 64 KiB multipart body limit for /api/video** and **64 KiB for JSON endpoints**. Allow up to five minutes for an opted-in Gemini review. Only two video analyses and eight link inspections run concurrently per worker; further requests return 429. Temporary uploads use the OS temp directory; a read-only container needs a writable `/tmp` (for example `--tmpfs /tmp:rw,size=256m`). Size the temporary storage for concurrent uploads.
+For access beyond localhost, configure HTTPS, the required OAuth registrations, reverse-proxy request limits/timeouts, and rate limiting. The account session protects the dashboard and browser writes; the API key remains available for programmatic clients and Gemini quota authorization. Keep the model artifact private, prevent arbitrary model-path overrides by clients, and do not expose a training endpoint. Use a **50 MiB + 64 KiB multipart body limit for /api/video** and **64 KiB for JSON endpoints**. Allow up to five minutes for an opted-in Gemini review. Only two video analyses and eight link inspections run concurrently per worker; further requests return 429. Temporary uploads use the OS temp directory; a read-only container needs a writable `/tmp` (for example `--tmpfs /tmp:rw,size=256m`). Size the temporary storage for concurrent uploads.
 
 Pass provider configuration to the container as environment variables or a read-only secret mount. The Docker build excludes `.env`; a host `.env` is not automatically copied into the image. For example, forward preconfigured variables with `--env GEMINI_API_KEY --env GEMINI_MODEL --env TIKTOK_ACCESS_TOKEN`. An enabled provider may incur its own API usage; uploading locally does not call Gemini until consent is selected. The Gemini student subscription and Developer API project have separate quotas.
 
@@ -69,14 +84,14 @@ Readiness: `GET /health/ready` must return 200 and the expected run ID. Liveness
 
 The supplied `deploy/compose.yaml` runs a single application worker behind a non-root Nginx proxy with per-IP/global traffic and connection limits. Only `127.0.0.1:8080` is published. The app has a read-only filesystem, dropped capabilities, no-new-privileges, PID/memory/CPU limits, a 256 MiB temporary filesystem, and its persistent state volume. Its internal port is not published.
 
-Set a strong `VIRALITY_API_KEY` of at least 32 characters in the explicit environment file or shell. Set `ALLOWED_HOSTS` to the actual application hostname plus any intentional local hostnames. Then, from the repository root:
+Set `PUBLIC_BASE_URL`, both provider clients, `CONTROLLER_NAME`, `PRIVACY_CONTACT_EMAIL`, a strong `VIRALITY_API_KEY` of at least 32 characters, and `ALLOWED_HOSTS` in the explicit environment file or shell. Register the matching callback URIs shown above. Then, from the repository root:
 
 ```powershell
 docker compose --env-file .env -f deploy/compose.yaml config --quiet
 docker compose --env-file .env -f deploy/compose.yaml up --build -d
 ```
 
-Open `http://localhost:8080` for this private-host demonstration and enter the server access key in connection settings. `config --quiet` validates Compose without printing interpolated secrets. Keep `.env` private. The fixed proxy address is `172.30.0.2`; Uvicorn trusts forwarded headers only from that address. If the subnet conflicts with the host environment, change the Compose addresses and Uvicorn trust setting together. Nginx preserves the original Host including its port, replaces forwarding headers, and sends the real connection address to Python.
+Open the HTTPS public host configured in `PUBLIC_BASE_URL`. `http://localhost:8080` is a private proxy listener and does not satisfy production OAuth cookie or callback requirements. `config --quiet` validates Compose without printing interpolated secrets. Keep `.env` private. The fixed proxy address is `172.30.0.2`; Uvicorn trusts forwarded headers only from that address. If the subnet conflicts with the host environment, change the Compose addresses and Uvicorn trust setting together. Nginx preserves the original Host including its port, replaces forwarding headers, and sends the real connection address to Python.
 
 This HTTP listener is not an Internet-facing configuration. Before exposing the service, terminate TLS in Nginx or place a trusted HTTPS edge in front of it with verified scheme forwarding. Configure any upstream real-IP trust only for that edge's exact IP ranges; do not accept user-supplied forwarding headers as authoritative. Unsafe browser requests are checked against the complete effective origin: scheme and host:port must match. The supplied proxy sets `X-Forwarded-Proto` to its own `$scheme`, so an HTTPS edge in front of the unmodified HTTP listener would produce an origin mismatch and HTTP 403. Terminating TLS in Nginx with the fragment below preserves the scheme naturally. If a separate edge terminates TLS, accept its forwarded protocol only from a firewall-restricted, explicitly trusted connection, and forward the validated original scheme and Host consistently. Network-level DDoS filtering and an edge request limit are still required for public availability.
 
@@ -97,7 +112,7 @@ The proxy logs method, path without query strings, status, and timing. It does n
 
 ## 6. Rollout checks
 
-1. Confirm readiness and model run ID.
+1. Confirm readiness and model run ID; confirm `/` shows the landing page and anonymous `/dashboard` redirects to `/login`.
 2. Submit `examples/prediction.json`; confirm finite probability and scope warnings.
 3. Submit `examples/benchmark.json`; confirm the matching supported cohort.
 4. Submit a prediction with `play_count`; confirm 422.
@@ -105,7 +120,7 @@ The proxy logs method, path without query strings, status, and timing. It does n
 6. Open the UI at desktop/mobile widths; ensure draft and link creator reports show useful actions, explained measurements, one next test, scope cautions and provider/error states.
 7. Monitor error rate, request latency, memory, input distribution changes, and feedback. Do not treat increased traffic as evidence of model accuracy.
 8. Submit the same consented review again and verify it reuses the completed record without another Gemini attempt. Restart the service with its state volume and verify reuse again.
-9. Confirm bursts receive 429/Retry-After, cross-origin unsafe requests are rejected, and forwarded headers cannot change client identity from an untrusted connection.
+9. Complete Google and TikTok sign-in in provider test accounts. Confirm each callback's state/nonce handling, session cookie flags, session expiry/revocation, and account-free public API responses. Confirm `/assets/index.html` is 404, API writes without a session/API key are 401, bursts receive 429/Retry-After, cross-origin unsafe requests are rejected, and forwarded headers cannot change client identity from an untrusted connection.
 10. Confirm a pending/uncertain provider record is not automatically retried, and that the configured daily new-call budget stops further provider attempts.
 11. With provider mocks or a deliberately consented live request, verify draft interpretation receives the uploaded file and analysis, while link interpretation receives caption/statistics only. Confirm a provider failure retains the local report and no generated text replaces measured counts.
 

@@ -16,12 +16,21 @@ services:
       - /tmp:rw,noexec,nosuid,size=256m
     environment:
       APP_ENV: production
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?Set the public HTTPS origin used for OAuth callbacks}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      TIKTOK_CLIENT_KEY: ${TIKTOK_CLIENT_KEY:-}
+      TIKTOK_CLIENT_SECRET: ${TIKTOK_CLIENT_SECRET:-}
+      TRENDS_ENABLED: ${TRENDS_ENABLED:-true}
+      CONTROLLER_NAME: ${CONTROLLER_NAME:-}
+      PRIVACY_CONTACT_EMAIL: ${PRIVACY_CONTACT_EMAIL:-}
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
       VIRALITY_API_KEY: ${VIRALITY_API_KEY:?Set a strong VIRALITY_API_KEY in the shell or the explicit --env-file}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-flash}
       TIKTOK_ACCESS_TOKEN: ${TIKTOK_ACCESS_TOKEN:-}
       SECURITY_STATE_PATH: /app/state/security.sqlite3
+      AUTH_STATE_PATH: /app/state/identity.sqlite3
       API_RATE_LIMIT_PER_MINUTE: ${API_RATE_LIMIT_PER_MINUTE:-60}
       API_GLOBAL_LIMIT_PER_MINUTE: ${API_GLOBAL_LIMIT_PER_MINUTE:-600}
       VIDEO_RATE_LIMIT_PER_HOUR: ${VIDEO_RATE_LIMIT_PER_HOUR:-6}

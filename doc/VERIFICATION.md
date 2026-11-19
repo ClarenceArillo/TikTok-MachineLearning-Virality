@@ -1,5 +1,15 @@
 # Verification Record
 
+## Follow-up review, 19 November 2026
+
+- Existing regression suite: 83 tests passed. Seven new trend tests passed separately (90 total), covering response bounds, unsafe XML, redirects, stale data exclusion, market scope, citation validation, coalesced refreshes and paid-review identity stability.
+- Updated DOM check passed trends navigation, topic filtering, transfer to draft, commerce forms, consent toggles and no automatic AI submissions.
+- Actual local HTTP service returned 200 for landing/login/dashboard and fresh Google Trends PH data (10 topics). `/assets/index.html` returned 404. The landing CTA routes through login; dashboard exposes Home and Sign in. CSS/JS URLs are versioned against stale caches.
+- Syntax and patch whitespace checks passed. Production auth tests passed in the regression suite. Provider credentials are absent, so live Google/TikTok OAuth was not exercised. No live Gemini submission was made.
+- Browser inventory failed with unavailable access host and native app timeout. DOM checks do not establish desktop/mobile visual quality.
+- VideoAVE, MicroLens and KuaiSearch were removed from active commerce recommendations. KuaiSearch files moved to ignored `dataset/excluded/kuaisearch_demo/`; its downloader was retired. See SOURCE_REVIEW.md for retained dataset provenance/rights limitations.
+- Single-worker SQLite and deployment limits below still apply. No approved TikTok Discovery integration, alpha Google Trends API access, new PH sales corpus or live creative-style API is claimed.
+
 Updated 17 November 2026. Current trained model run: `0e302fb1763f`. Verification below distinguishes the creator-report revision from previous deployment checks.
 
 ## Current model and creator-report revision
@@ -17,6 +27,21 @@ Updated 17 November 2026. Current trained model run: `0e302fb1763f`. Verificatio
 | Provider scope | New commerce AI calls were exercised with mocks. No live Gemini request or independent PH conversion validation was performed |
 
 The DOM checks verify interaction/payload behavior, not browser rendering, responsive geometry or real Gemini advice quality. See [commerce research](COMMERCE_RESEARCH.md), `outputs/model_research/comparison.json`, `outputs/research/commerce_dataset_audit.json` and `outputs/research/commerce_tests.txt` for this extension's evidence.
+
+### Public experience, identity and consent revision, 17 November 2026
+
+| Check | Observed result |
+| --- | --- |
+| Unit/API/security suite | 83 tests passed, including production dashboard/API gating, account-session logout, OAuth state/browser binding and expiry, Google PKCE/nonce handling, TikTok minimal identity, secure cookie flags and no persisted provider tokens/subjects |
+| Consent control behavior | jsdom check passed: draft and published Gemini checkboxes stay operable when the provider is unavailable; checked consent is sent only on submit, can be withdrawn, and page load makes no provider request |
+| Application smoke check | `scripts/verify_project.py` passed against model run `0e302fb1763f`, including landing, login/policy routes, dashboard gating, direct HTML-asset denial, API examples and real video/link flows |
+| Dependency security | `pip-audit -r requirements.txt` reported no known vulnerabilities |
+| Syntax and patch hygiene | `compileall` and `git diff --check` passed |
+| Real provider login | Not exercised. Google and TikTok token/profile calls were mocked; real provider app registration, review and credentials are not configured in this workspace |
+| Container deployment | Not run. Docker CLI is installed, but Docker Desktop's Linux engine was unavailable at verification time |
+| Browser visual QA | Not run. DOM behavior passed; desktop/mobile rendering still needs a real browser check |
+
+Production startup now fails closed until both OAuth clients, the public HTTPS origin, matching allowed host, controller name, privacy contact and strong API key are configured. The app's login identity is not a saved workspace, role system or per-account reporting database. The service remains a single-worker SQLite deployment; shared transactional infrastructure is required before replicas. The operator must review the generated privacy notice and terms for the actual legal entity and business practices.
 
 ### Existing serving artifact
 
@@ -67,13 +92,13 @@ That earlier review replaced JSON-body buffering with streaming limits, added te
 
 ## Verification limits
 
-The browser access host was unavailable, so desktop/mobile visual rendering and real browser interaction were not inspected. JavaScript syntax and the actual HTTP/API delivery path were checked. The application has not been published to an external host or tested under production load.
+The browser access host was unavailable, so desktop/mobile visual rendering and real browser interaction were not inspected. DOM behavior, JavaScript delivery and the actual HTTP/API route behavior were checked. The application has not been published to an external host or tested under production load. Docker verification could not run because the local Linux engine was unavailable.
 
 No Gemini key was configured in this session, so no live Gemini review was requested. Provider mocks verify request/response handling and cleanup; they do not verify the user's model access, API quota, or creative-review quality. TikTok public availability can vary by post, region and server environment; successful retrieval of one example does not establish access to every post.
 
 The software checks do not establish strong predictive accuracy. The measured discrimination is modest, and historical calibration does not validate new-market or 2026 performance.
 
-Security controls reduce application abuse; they do not establish immunity to DDoS or arbitrary prompt injection. TLS/public-edge protection and public load tests were not provisioned. The shared-key application and SQLite state support a private operator/team with one app worker; multi-tenant authentication or independent replicas require further architecture. Preserve the state database/volume to retain paid-review reuse. See [security controls and residual risks](SECURITY.md).
+Security controls reduce application abuse; they do not establish immunity to DDoS or arbitrary prompt injection. TLS/public-edge protection and public load tests were not provisioned. Google/TikTok login now separates cached review text by keyed account pseudonym, but this revision does not provide saved user workspaces, roles or billing separation; SQLite state supports one app worker. Preserve the state volume to retain login state, rate limits and paid-review reuse. See [security controls and residual risks](SECURITY.md).
 
 ## Repeat the checks
 

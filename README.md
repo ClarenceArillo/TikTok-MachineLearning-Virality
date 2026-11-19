@@ -15,7 +15,7 @@ Choose reach, engagement, saves, shares, **product promotion**, **TikTok affilia
 
 **Analyze my numbers** also accepts product impressions, clicks, orders, GMV, actual commission and spend. Its commerce analysis works without a video link, model inference or AI call. It shows the relevant denominators, missing measurements and a stage-specific experiment. GMV/spend is a descriptive ratio, not incremental ROAS or profit; rates are not labeled above/below market without a suitable baseline.
 
-Commerce AI priorities must cite server facts and a rule from the dated [strategy library](src/strategy_library.json). Sources, dataset assessments and model evidence appear under **Research & sources**. The library was reviewed on **17 November 2026** and is due on **17 December 2026**; expired trend-sensitive rules are excluded. There is no live trend feed. See the [research, decisions and dataset audit](doc/COMMERCE_RESEARCH.md) for primary sources and limitations.
+Commerce AI priorities must cite server facts and a rule from the dated [strategy library](src/strategy_library.json). Sources, dataset assessments and model evidence appear under **Research & sources**. The library was reviewed on **17 November 2026** and is due on **17 December 2026**; expired trend-sensitive rules are excluded. The Trending topics tab now provides live Google Trends PH search topics; creative-technique guidance remains separately sourced and dated. See the [research, decisions and dataset audit](doc/COMMERCE_RESEARCH.md) for primary sources and limitations.
 
 The trained model supplies a limited historical signal, not a precise viral probability to act on. The creator report keeps technical scores and file properties out of the main advice. Model evidence and API compatibility fields remain available for research.
 
@@ -34,6 +34,10 @@ Default request limits return **429 with Retry-After**: 60 API requests/minute/c
 See [security controls, privacy and residual risks](doc/SECURITY.md) and [hardened deployment](doc/DEPLOYMENT.md). The shared server key identifies a private operator/team; this is not a tenant-isolated account system.
 
 ## Quick start (PowerShell)
+
+Run `powershell -File scripts/start_local.ps1` and open **http://127.0.0.1:8000/** for the landing page. `/login` shows provider sign-in and `/dashboard` is the local workspace. Opening `web/index.html` directly or using a static preview server does not run the application routes or authentication. Restart an older server after changing Python code.
+
+**Trending topics** reads official Google Trends Philippines RSS every ten minutes while the server runs. Fresh topics inform relevant opted-in AI experiments. Creative-technique guidance is separately sourced and dated; automatic TikTok Discovery access requires an approved Business API integration. See [current source review](doc/SOURCE_REVIEW.md), which supersedes earlier dataset candidates and statements that no live trend feed exists.
 
 Requires Python **3.14**, about 4 GB free RAM for the pipeline, and the local dataset. Run commands from the repository root. A trained artifact has been created on this machine; fresh checkouts must train it.
 
@@ -121,7 +125,22 @@ $snapshot = Get-Content examples/benchmark.json -Raw
 Invoke-RestMethod http://127.0.0.1:8000/api/benchmark -Method Post -ContentType 'application/json' -Body $snapshot
 ```
 
-`GET /health/live` checks the process; `GET /health/ready` requires a compatible model. `GET /api/model` exposes model evidence. Set `VIRALITY_API_KEY` to protect POST endpoints with `X-API-Key`. The browser's connection setting is for this server access key. The server loads a repository-root `.env` without overriding existing environment variables; restart after changing settings.
+The landing page is `/`; the creator workspace is `/dashboard`. Local mode opens the workspace for development. Production mode requires a verified Google or TikTok session for the dashboard and browser API requests; programmatic clients may continue using `X-API-Key`. `GET /health/live` checks the process; `GET /health/ready` requires a compatible model. The server loads a repository-root `.env` without overriding existing environment variables; restart after changing settings.
+
+## Secure account sign-in
+
+Production sign-in uses server-side OAuth authorization-code flows. Google uses OpenID Connect, `state`, a one-time nonce and PKCE S256; the server verifies the ID-token signature and claims with Google's maintained authentication library. TikTok Login Kit web uses a one-time, browser-bound `state`, exchanges the code on the server, and verifies the account with TikTok's `user.info.basic` API. The app never receives account passwords or retains provider tokens/raw profile identifiers; a server-keyed pseudonymous account ID scopes review reuse. It issues an opaque HttpOnly, Secure, SameSite=Lax session with a 12-hour maximum lifetime. Sign-out revokes it. TikTok sign-in identifies the person only; it does not connect the account or retrieve private Shop data.
+
+For production, register exact HTTPS callbacks in both provider consoles:
+
+```text
+https://YOUR_HOST/auth/callback/google
+https://YOUR_HOST/auth/callback/tiktok
+```
+
+Set `APP_ENV=production`, `PUBLIC_BASE_URL` to the public HTTPS origin only (no path or trailing route), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`, the legal/business `CONTROLLER_NAME`, and a monitored `PRIVACY_CONTACT_EMAIL`. The deployment also requires `VIRALITY_API_KEY` with at least 32 characters and explicit `ALLOWED_HOSTS`. Production fails closed if either OAuth provider or the published controller/contact details are not configured. Put credentials in the platform's secret manager, not in the browser, Git, or a public `.env`. For local development, leave `APP_ENV=local`; sign-in buttons show provider setup state and the workspace remains local-only.
+
+The public routes `/privacy` and `/terms` describe inputs, recipients, optional Gemini consent and state retention; the page templates are [privacy.html](web/privacy.html) and [terms.html](web/terms.html). Terms explain that predictions are estimates and product claims/disclosures remain the creator's responsibility. These pages help the operator communicate processing; they are not a legal-compliance certification. Before launch, the controller must verify the lawful basis, contact/DPO details where applicable, processor terms, actual retention, data-subject request path, market-specific ad rules and TikTok app approval.
 
 ## Video upload and Gemini setup
 
@@ -133,7 +152,7 @@ GEMINI_MODEL=gemini-3.8-flash
 VIRALITY_API_KEY=your-long-random-server-access-key
 ```
 
-Select a video-capable model actually available to your API project; change `GEMINI_MODEL` if the example is unavailable. Your Google AI Pro/student subscription does not establish Gemini API quota or billing. Create a key and check your project's tier in [AI Studio](https://aistudio.google.com/apikey). Generate a separate server access key with `python -c "import secrets; print(secrets.token_urlsafe(32))"`, save it as `VIRALITY_API_KEY`, and enter that value in the browser's Connection settings. Gemini requires this access key even on localhost, plus the upload consent checkbox. The Google key stays server-side. Restart and refresh after changing settings.
+Select a video-capable model actually available to your API project; change `GEMINI_MODEL` if the example is unavailable. Your Google AI Pro/student subscription does not establish Gemini API quota or billing. Create a key and check your project's tier in [AI Studio](https://aistudio.google.com/apikey). Generate a separate server access key with `python -c "import secrets; print(secrets.token_urlsafe(32))"` and save it as `VIRALITY_API_KEY`. In local mode, the app accepts it in Connection settings; production browser requests use the signed-in account session, while the API key stays in server configuration for programmatic access and Gemini authorization. Gemini requires that server access key plus the upload consent checkbox. Restart and refresh after changing settings.
 
 Uploads are limited to **50 MiB, 180 seconds, and 3840 x 2160 pixels**. PyAV validates/decode-checks the actual contents; a renamed non-video is rejected. The trained classifier uses file duration and your caption/context, with the historical accuracy limits described above. It has no learned video embeddings. The creator report combines this limited signal with local checks; optional Gemini interpretation can use the uploaded content and analysis to suggest evidence-grounded edits. Neither a draft nor a Gemini review has observed audience outcomes. Local temporary uploads are closed/deleted after processing. Remote Gemini file deletion is attempted in a `finally` block, including on review failure; deletion failures are reported.
 
@@ -145,7 +164,7 @@ Create a synthetic test clip with `python scripts/create_sample_video.py` and up
 
 Open **Inspect TikTok link** and paste a full `https://www.tiktok.com/@creator/video/ID` URL or vm/vt share link. Retrieval checks supported TikTok hosts and each redirect, uses bounded pooled HTTP requests, and caches results for 60 seconds with their original observation timestamp. Exact counts and publication time are required for automatic age comparison; missing/abbreviated counts are never guessed or converted to zero. oEmbed supplies preview details, not verified performance counts. Blocked/private/deleted posts can require a manual same-time snapshot.
 
-For your own authorized videos, optionally set `TIKTOK_ACCESS_TOKEN` to a TikTok OAuth user token with `video.list`; the service first tries the official Display API. OAuth sign-in/token refresh is not implemented. This token is distinct from Gemini and from the app's server access key. See [TikTok's query contract](https://developers.tiktok.com/doc/tiktok-api-v2-video-query/).
+For the operator's authorized Display API integration, optionally set `TIKTOK_ACCESS_TOKEN` to a service-configured TikTok OAuth user token with `video.list`; the inspector tries the official Display API first. This is separate from Login Kit sign-in, which requests only `user.info.basic` and does not retain a user token. See [TikTok's query contract](https://developers.tiktok.com/doc/tiktok-api-v2-video-query/).
 
 Optional Gemini interpretation receives the available caption and measured statistics, including the benchmark report. It does not download or watch the linked video. Use a file upload when you want advice on visible scenes, speech, pacing or the opening. A comparison describes this snapshot; record a second snapshot to measure later change.
 

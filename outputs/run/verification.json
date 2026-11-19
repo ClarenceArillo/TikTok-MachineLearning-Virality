@@ -1,10 +1,11 @@
 {
-  "run_id": "7430e783df12",
+  "run_id": "0e302fb1763f",
   "artifact_checksum": "passed",
   "real_model_api_examples": "passed",
-  "api_target": "http://127.0.0.1:8080",
+  "api_target": "in-process FastAPI app",
   "real_video_upload": "passed",
   "link_snapshot_comparison": "passed",
+  "creator_reports": "passed: bounded metrics, prioritized actions, and one next experiment for drafts and published snapshots",
   "live_gemini_request": "not requested; configure credentials and explicitly opt in to review",
   "notebooks": [
     {
@@ -19,12 +20,12 @@
     },
     {
       "notebook": "03_model_preparation.ipynb",
-      "executed_code_cells": 4,
+      "executed_code_cells": 5,
       "errors": 0
     },
     {
       "notebook": "04_model_training.ipynb",
-      "executed_code_cells": 4,
+      "executed_code_cells": 5,
       "errors": 0
     },
     {

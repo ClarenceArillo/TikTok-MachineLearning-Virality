@@ -1,6 +1,7 @@
 # Datasets
 dataset/*.parquet
 dataset/external/
+dataset/excluded/
 .venv/
 __pycache__/
 *.py[cod]

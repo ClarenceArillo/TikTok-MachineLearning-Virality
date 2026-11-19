@@ -59,7 +59,22 @@ def main():
             payload = json.loads((ROOT / "examples" / f"{example}.json").read_text())
             response = client.post(f"/api/{endpoint}", json=payload)
             response.raise_for_status()
-        client.get("/").raise_for_status()
+        landing = client.get("/")
+        landing.raise_for_status()
+        if "Make your next post" not in landing.text:
+            raise ValueError("The public landing page is not being served")
+        login = client.get("/login")
+        login.raise_for_status()
+        for path in ("/privacy", "/terms"):
+            client.get(path).raise_for_status()
+        dashboard = client.get("/dashboard")
+        if dashboard.status_code == 303:
+            if dashboard.headers.get("location") != "/login":
+                raise ValueError("An anonymous workspace redirect did not lead to login")
+        else:
+            dashboard.raise_for_status()
+        if client.get("/assets/index.html").status_code != 404:
+            raise ValueError("A dashboard HTML asset is reachable outside its route guard")
         client.get("/assets/app.js").raise_for_status()
         client.get("/assets/style.css").raise_for_status()
         client.get("/api/capabilities").raise_for_status()

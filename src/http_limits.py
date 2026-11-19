@@ -15,11 +15,13 @@ class BodyLimitExceeded(MultiPartException):
 
 
 class RequestLimitsMiddleware:
-    def __init__(self, app, upload_bytes=50 * 1024 * 1024, security=None, store=None):
+    def __init__(self, app, upload_bytes=50 * 1024 * 1024, security=None, store=None, identity_store=None, session_cookie_name="reach_session"):
         self.app = app
         self.upload_bytes = upload_bytes
         self.security = security
         self.store = store
+        self.identity_store = identity_store
+        self.session_cookie_name = session_cookie_name
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
@@ -41,8 +43,10 @@ class RequestLimitsMiddleware:
                     message = {"type": "http.response.body", "body": limit_response, "more_body": False}
             if message["type"] == "http.response.start":
                 headers = list(message.get("headers", []))
-                headers.extend([(b"x-content-type-options", b"nosniff"), (b"referrer-policy", b"same-origin"), (b"x-frame-options", b"DENY"), (b"permissions-policy", b"camera=(), microphone=(), geolocation=()")])
-                if scope["path"] not in {"/docs", "/redoc"}:
+                present = {key.lower() for key, _ in headers}
+                defaults = [(b"x-content-type-options", b"nosniff"), (b"referrer-policy", b"no-referrer"), (b"x-frame-options", b"DENY"), (b"permissions-policy", b"camera=(), microphone=(), geolocation=()")]
+                headers.extend((key, value) for key, value in defaults if key not in present)
+                if scope["path"] not in {"/docs", "/redoc"} and b"content-security-policy" not in present:
                     headers.append((b"content-security-policy", b"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; connect-src 'self'"))
                 if scope.get("scheme") == "https":
                     headers.append((b"strict-transport-security", b"max-age=31536000"))
@@ -76,9 +80,25 @@ class RequestLimitsMiddleware:
             if not valid_origin:
                 return await JSONResponse({"detail": "Request origin is not allowed"}, status_code=403)(scope, receive, send)
         expected = os.getenv("VIRALITY_API_KEY", "")
-        if scope["path"].startswith("/api/") and expected and not secrets.compare_digest(headers.get(b"x-api-key", b""), expected.encode()):
-            return await JSONResponse({"detail": "A valid X-API-Key header is required"}, status_code=401)(scope, receive, send)
-        if scope["path"].startswith("/api/") and not expected:
+        authenticated_user = None
+        if scope["path"].startswith("/api/") and scope["method"] in {"POST", "PUT", "PATCH"} and self.identity_store is not None:
+            try:
+                from http.cookies import SimpleCookie
+                cookies = SimpleCookie()
+                cookies.load(headers.get(b"cookie", b"").decode("latin-1"))
+                morsel = cookies.get(self.session_cookie_name)
+                if morsel is not None:
+                    authenticated_user = await run_in_threadpool(self.identity_store.session, morsel.value)
+            except sqlite3.Error:
+                return await JSONResponse({"detail": "Identity state is unavailable; try again later"}, status_code=503)(scope, receive, send)
+            if authenticated_user is not None:
+                scope.setdefault("state", {})["authenticated_user"] = authenticated_user
+        api_key_valid = bool(expected and secrets.compare_digest(headers.get(b"x-api-key", b""), expected.encode()))
+        if scope["path"].startswith("/api/") and expected and not api_key_valid and authenticated_user is None:
+            return await JSONResponse({"detail": "Sign in or provide an authorized API key"}, status_code=401)(scope, receive, send)
+        if scope["path"].startswith("/api/") and not expected and self.security is not None and self.security.app_env == "production" and authenticated_user is None:
+            return await JSONResponse({"detail": "Sign in to use this workspace"}, status_code=401)(scope, receive, send)
+        if scope["path"].startswith("/api/") and not expected and (self.security is None or self.security.app_env != "production"):
             try:
                 local = ipaddress.ip_address(client[0]).is_loopback
             except ValueError:

@@ -1,6 +1,7 @@
 ﻿const $ = (selector, parent = document) => parent.querySelector(selector);
 const format = (value, digits = 0) => value == null ? "Unavailable" : Number(value).toLocaleString(undefined, {maximumFractionDigits: digits});
 const pages = {
+  trends: {title: "Trending topics", eyebrow: "CONTENT DISCOVERY", heading: "Start with what people are searching.", description: "Explore Philippine search trends, check their source, and turn a relevant topic into your next content experiment."},
   predict: {title: "Quick estimate", eyebrow: "BEFORE YOU POST", heading: "Get an early sense of potential.", description: "Only have an idea? Check its planned details, or upload a draft for specific editing feedback."},
   video: {title: "Improve a draft", eyebrow: "BEFORE YOU POST", heading: "Build your video around the goal.", description: "Choose an audience or commerce goal. Review the draft, understand the evidence, and leave with one test to run."},
   link: {title: "Review a TikTok post", eyebrow: "AFTER YOU POST", heading: "Choose your next test from the data.", description: "Review reach and viewer response, or follow product interest through clicks, orders and earnings."},
@@ -442,8 +443,11 @@ async function loadCapabilities() {
   try {
     const capabilities = await request("/api/capabilities");
     $(".api-link").classList.toggle("hidden", capabilities.api_docs_enabled === false);
+    $(".connection").classList.toggle("hidden", capabilities.auth_required === true);
     uploadLimit = capabilities.max_upload_bytes;
-    controls.forEach(control => { control.disabled = !capabilities.gemini_configured || !capabilities.gemini_auth_configured; });
+    // This is an explicit consent control. Keep it operable even when the provider
+    // is unavailable; capability messaging explains that no provider call can run.
+    controls.forEach(control => { control.disabled = false; });
     const status = !capabilities.gemini_configured ? "AI advice is optional. Configure GEMINI_API_KEY and GEMINI_MODEL in the server .env to enable it." : !capabilities.gemini_auth_configured ? "Protect your AI quota: set VIRALITY_API_KEY on the server, then enter it in Connection settings." : `AI advice available · up to ${capabilities.gemini_daily_call_limit} new requests per UTC day. Saved results are reused.`;
     statuses.forEach(node => { node.textContent = status; });
   } catch {
@@ -451,6 +455,21 @@ async function loadCapabilities() {
   }
 }
 loadCapabilities();
+
+async function loadAccount() {
+  const panel = $("#account-panel");
+  if (!panel) return;
+  try {
+    const account = await request("/api/session");
+    if (account.authenticated) {
+      $("#account-provider").textContent = account.provider === "google" ? "Google" : "TikTok";
+      panel.classList.remove("hidden");
+    }
+  } catch {
+    // A signed-in workspace remains usable if this optional label cannot load.
+  }
+}
+loadAccount();
 
 function showEvidence(data) {
   const container = $("#evidence-content");
@@ -626,11 +645,11 @@ function installGoalBrief(formId, published = false) {
   goal.addEventListener('change', sync); sync();
 }
 function isTrustedSource(value) {
-  try {const url = new URL(value); return url.protocol === 'https:' && ['ads.tiktok.com','newsroom.tiktok.com','support.tiktok.com','seller-ph.tiktok.com'].includes(url.hostname);} catch {return false;}
+  try {const url = new URL(value); return url.protocol === 'https:' && ['ads.tiktok.com','newsroom.tiktok.com','support.tiktok.com','seller-ph.tiktok.com','trends.google.com'].includes(url.hostname);} catch {return false;}
 }
 function strategyDetails(pack) {
   const details = disclosure('Strategies and research sources');
-  details.append(element('p', `Reviewed ${pack.reviewed_on} · review due ${pack.review_due}. ${pack.freshness === 'review_due' ? 'Research needs a refresh; dated trend rules are excluded.' : 'Curated guidance; no live trend feed.'}`, 'result-meta'));
+  details.append(element('p', `Reviewed ${pack.reviewed_on} · review due ${pack.review_due}. ${pack.freshness === 'review_due' ? 'Research needs a refresh; dated trend rules are excluded.' : 'Curated creative guidance. Live search topics are available in Trending topics.'}`, 'result-meta'));
   details.append(element('p', 'Platform guidance and forecasts suggest experiments. They do not establish a conversion lift for this creator.', 'field-help'));
   const list = element('ul', null, 'strategy-list');
   pack.strategies.forEach(rule => {const item = element('li'); item.append(element('strong', rule.title), element('p', rule.rule)); list.append(item);});
@@ -642,3 +661,41 @@ function strategyDetails(pack) {
 installGoalBrief('video');
 installGoalBrief('link', true);
 installGoalBrief('benchmark', true);
+
+let trendItems = [];
+let trendLoading = false;
+function renderTrends() {
+  const target = $("#trend-list");
+  const filter = $("#trend-filter").value.trim().toLocaleLowerCase();
+  target.replaceChildren();
+  const matches = trendItems.filter(item => item.title.toLocaleLowerCase().includes(filter));
+  if (!matches.length) target.append(element('p', trendItems.length ? 'No matching topics. Try another search.' : 'No live topics available yet. The server will retry automatically.', 'notice'));
+  matches.forEach(item => {
+    const card = element('article', null, 'card trend-card');
+    const date = item.published_at ? new Date(item.published_at).toLocaleString() : 'Start time unavailable';
+    card.append(element('p', 'GOOGLE SEARCH ? PH', 'eyebrow'), element('h2', item.title), element('p', `${item.search_volume || 'Volume unavailable'} searches ? started ${date}`, 'result-meta'));
+    const link = element('a', 'Explore on Google Trends', 'text-link');
+    const url = new URL(item.url);
+    if (url.protocol === 'https:' && url.hostname === 'trends.google.com') { link.href = url.href; link.target = '_blank'; link.rel = 'noopener noreferrer'; card.append(link); }
+    const use = element('button', 'Use as a draft topic', 'trend-use'); use.type = 'button';
+    use.addEventListener('click', () => {const caption = $('#video-form').elements.caption; caption.value = caption.value ? `${caption.value}\nTopic to explore: ${item.title}` : item.title; selectTab('video', true); caption.focus();});
+    card.append(use); target.append(card);
+  });
+}
+async function loadTrends() {
+  if (trendLoading || document.hidden) return;
+  trendLoading = true; $('#trends-refresh').disabled = true;
+  try {
+    const data = await request('/api/trends');
+    trendItems = data.topics || [];
+    const fetched = data.fetched_at ? new Date(data.fetched_at).toLocaleString() : 'not yet fetched';
+    $('#trends-status').textContent = `${data.status === 'fresh' ? 'Live feed' : data.status === 'stale' ? 'Saved feed ? refresh failed' : 'Feed unavailable'} ? last successful fetch: ${fetched}. ${data.message || 'Next server update within ten minutes.'}`;
+    renderTrends();
+  } catch (error) { $('#trends-status').textContent = error.message; }
+  finally { trendLoading = false; $('#trends-refresh').disabled = false; }
+}
+$('#trend-filter').addEventListener('input', renderTrends);
+$('#trends-refresh').addEventListener('click', loadTrends);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) loadTrends(); });
+loadTrends();
+setInterval(loadTrends, 60000);
