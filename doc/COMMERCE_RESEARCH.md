@@ -1,5 +1,7 @@
 # Commerce product review and research
 
+**Source update, 19 November 2026:** [SOURCE_REVIEW.md](SOURCE_REVIEW.md) supersedes the candidate recommendations below. Google Trends PH RSS is active for topic discovery. KuaiSearch, VideoAVE and MicroLens are excluded from active commerce recommendations; the KuaiSearch demo is archived and its downloader retired. The following dated research remains as historical evidence.
+
 Reviewed 17 November 2026. Default market: Philippines. The strategy pack is due for review on 17 December 2026. This document records evidence, implementation decisions and limits; it is not a forecast of sales.
 
 ## Product diagnosis

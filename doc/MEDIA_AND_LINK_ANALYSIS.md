@@ -6,11 +6,17 @@ The main workspace offers **Analyze a video** and **Inspect TikTok link** for cr
 
 `creator_report` contains a headline and summary, a few measurements with explanations, strengths, at most three prioritized actions, one `next_test`, and a scope caution. Each action separates evidence, the reason it matters, and a concrete suggested change. Timestamps are present only when grounded in an uploaded video. The main UI uses this report rather than exposing the raw model probability, decision cutoff or file properties as the main recommendation.
 
-The goal is `reach`, `engagement`, `saves` or `shares`, defaulting to reach. Optional `audience` text (up to 200 characters) gives the coach context; it is not a trained follower-size or audience feature. The report identifies whether its explanation came from local analytics or optional Gemini interpretation. Measurements remain server-built; AI text cannot replace counts, benchmarks or the statistical model's output.
+The goal is `reach`, `engagement`, `saves`, `shares`, `product_promotion`, `affiliate` or `seller`, defaulting to reach. Commerce context supplies market, language and a product/buyer brief; optional commerce counts drive a separate descriptive report. Optional `audience` text (up to 200 characters) gives the coach context; it is not a trained follower-size or audience feature. The report identifies whether its explanation came from local analytics or optional Gemini interpretation. Measurements remain server-built; AI text cannot replace counts, benchmarks or the statistical model's output.
 
 For published posts, reach is compared with the stored training reference at a similar post age. Likes, comments, saves and shares are expressed per 1,000 views, with missing or zero-denominator rates unavailable. The goal determines which available measurements appear first. Fewer than 100 recorded views receives a small-sample caution rather than a judgment of response rates. Reference data describes this historical sample, not all TikTok posts or the creator's own baseline. A snapshot cannot establish retention, growth rate, causal explanations or an edit's effect. A report may ask the creator to inspect retention in TikTok Studio; that is a follow-up task, not a measurement made by this app.
 
 For a draft, there are no observed audience outcomes. Local metadata signals support a limited planning report, and suggestions are experiments rather than validated improvements. The next test names one change and the metric to compare on a later published post. A missing provider configuration or a failed Gemini request leaves the local report usable.
+
+## Identity and trend context
+
+Production browser writes use verified Google/TikTok sessions; programmatic clients can use the server API key. Local mode permits development access. See [security controls](SECURITY.md).
+
+Fresh PH Google Trends topics can enter optional interpretation as cited search-interest context. Stale feeds and mismatched markets supply no topics. These inputs cannot establish TikTok style popularity or change model predictions. Trend updates do not invalidate saved paid reviews. See [source review](SOURCE_REVIEW.md).
 
 ## Video contract
 

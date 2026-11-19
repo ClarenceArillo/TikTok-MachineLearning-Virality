@@ -19,8 +19,10 @@ The default run is a research baseline with modest accuracy. Decide whether its 
 ## 2. Run locally
 
 ```powershell
-python -m uvicorn src.api:app --host 127.0.0.1 --port 8000
+python -m uvicorn src.api:app --host 127.0.0.1 --port 8000 --reload
 ```
+
+Keep the terminal open; press Ctrl+C to stop. `--reload` is for development only. Alternatively run `powershell -File scripts/start_local.ps1`. Serve through FastAPI; direct HTML/static previews do not run the application routes.
 
 Visit `http://127.0.0.1:8000` for the public landing page, then open the workspace. In local mode, account sign-in is optional and the local development workspace is available at `/dashboard`. The metadata model and benchmark run locally. Optional Gemini reviews persist result text and content/request identifiers in a private state file to avoid duplicate provider requests. Original video files are not retained. Hosting access logs can still contain operational information, so configure their retention deliberately. See [security and cost controls](SECURITY.md).
 
@@ -33,6 +35,10 @@ $env:SECURITY_STATE_PATH = 'state/security.sqlite3'
 ```
 
 Set these before starting the process or use the repository-root `.env` file, which loads automatically without overriding existing environment variables. `.env.example` is a template, not a live configuration file. Do not commit real secrets. The browser connection setting accepts `VIRALITY_API_KEY` in page memory; programmatic clients send `X-API-Key`. A production OAuth session also authorizes browser POST requests. Set `GEMINI_API_KEY` and a video-capable `GEMINI_MODEL` server-side to enable the optional reviewer; Gemini review always requires a server access key and explicit consent. `TIKTOK_ACCESS_TOKEN` is a separate optional operator-configured Display API token. A blank server key is restricted to loopback development.
+
+### Trend refresh
+
+`TRENDS_ENABLED=true` (default) starts a background Google Trends PH RSS fetch every 600 seconds while the single-worker app runs. `/api/trends` serves cached topics and freshness; dashboard polling reads it each minute while visible. No updates occur when the app is stopped. Failed/stale feeds are excluded from AI context. Feed changes never invoke Gemini or invalidate paid-review reservations. Set `TRENDS_ENABLED=false` for offline operation/tests. This is RSS ingestion, not approved Google Trends API or TikTok Discovery access. See [source review](SOURCE_REVIEW.md).
 
 ### Production account sign-in
 

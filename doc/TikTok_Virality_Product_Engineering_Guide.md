@@ -1,6 +1,6 @@
 # TikTok Reach Lab - Product Engineering Guide
 
-Updated 17 November 2026.
+Updated 19 November 2026.
 
 ## Implemented product
 
@@ -16,13 +16,20 @@ The dataset does not provide aligned media outcomes, follower counts, growth ser
 
 ## User journeys
 
+### Entry and discovery
+
+The landing page at `/` routes its main CTA to `/login`. Unconfigured providers explain their setup status; local mode offers workspace access. Production requires a verified session for `/dashboard`. Workspace navigation includes Home, Sign in and authenticated sign-out. Privacy and terms remain public.
+
+Trending topics fetches Google Trends PH RSS every ten minutes while the server runs, including without visitors. Users can filter topics, inspect their source and transfer a topic to a draft. Fresh topics can guide opted-in AI experiments with source citations. Search interest does not establish popular editing styles, sounds or purchase intent. Creative Center is linked for manual research; automated TikTok Discovery is not implemented.
+
+
 ### Commerce goals and analytical decisions
 
 The Philippines-first extension adds product promotion, TikTok affiliate commission and TikTok Shop orders. Goal selection comes first and opens a product brief: supported benefit, buyer objection, offer, destination, market and AI advice language. Audience growth goals remain available. These are coaching inputs, never untrained prediction features.
 
 Published reports use product impressions, clicks, attributed orders, GMV, actual commission and spend when supplied. They name denominators, preserve unknowns, expose uncertainty and choose a stage-specific test. They do not infer sales from likes or label rates against an absent Philippine baseline. **Analyze my numbers** supports local commerce analysis without a model, link or paid AI request; an unsupported historical age cohort does not prevent the separate commerce decision.
 
-The AI receives a dated, sourced strategy pack and must cite valid strategy and fact IDs for every commerce priority. Sources and dataset assessments are visible under **Research & sources**. Expired forecast rules are suppressed. No live trend feed, authorized-account importer or trained sales predictor is implemented. See [commerce research and implementation decisions](COMMERCE_RESEARCH.md).
+The AI receives a dated, sourced strategy pack and must cite valid strategy and fact IDs for every commerce priority. Sources and dataset assessments are visible under **Research & sources**. Expired forecast rules are suppressed. Google Trends PH RSS supplies live search topics. No authorized Shop importer or trained sales predictor is implemented. See [current source decisions](SOURCE_REVIEW.md). See [commerce research and implementation decisions](COMMERCE_RESEARCH.md).
 
 ### Draft review
 
@@ -67,7 +74,7 @@ Keep actual model selection results, temporal split coverage, cohort thresholds,
 | Artifact packaging | Pipeline, calibrator, cutoffs, training-derived creator reference, versions, dataset hash, and evidence together |
 | Validation | Strict request schemas, bounded finite inputs, timezone requirement, forbidden extra fields |
 | Health | Separate process liveness and artifact readiness |
-| Access | Optional environment API key; add proper user authentication for a multi-user public service |
+| Access | Production Google/TikTok OAuth sessions gate the dashboard; API keys authorize programmatic writes. Local development access is optional. No saved workspaces or roles. |
 | Paid-work protection | Server key plus consent; durable review reuse and attempt reservation before Gemini, daily cap, no automatic retry of uncertain attempts |
 | Abuse protection | Per-client/global endpoint limits, exact host/origin checks, decoder process deadline, and hardened Nginx/container configuration |
 | Retained data | Private security database retains review text/hashed request identity and counters; original video files are temporary |

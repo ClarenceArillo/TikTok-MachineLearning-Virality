@@ -94,7 +94,7 @@ That earlier review replaced JSON-body buffering with streaming limits, added te
 
 The browser access host was unavailable, so desktop/mobile visual rendering and real browser interaction were not inspected. DOM behavior, JavaScript delivery and the actual HTTP/API route behavior were checked. The application has not been published to an external host or tested under production load. Docker verification could not run because the local Linux engine was unavailable.
 
-No Gemini key was configured in this session, so no live Gemini review was requested. Provider mocks verify request/response handling and cleanup; they do not verify the user's model access, API quota, or creative-review quality. TikTok public availability can vary by post, region and server environment; successful retrieval of one example does not establish access to every post.
+Earlier checks used mocked Gemini calls. The 19 November review made no live Gemini request, regardless of local credential availability. Provider mocks verify request/response handling and cleanup; they do not verify model access, API quota, or creative-review quality. TikTok public availability can vary by post, region and server environment; successful retrieval of one example does not establish access to every post.
 
 The software checks do not establish strong predictive accuracy. The measured discrimination is modest, and historical calibration does not validate new-market or 2026 performance.
 
