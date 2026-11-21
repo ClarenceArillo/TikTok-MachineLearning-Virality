@@ -738,74 +738,78 @@ function renderTrends() {
   });
 
   if (!matches.length) {
-    target.append(element('p', trendItems.length ? 'No matching topics for this filter. Try another search or filter button.' : 'No live topics available yet. The server will retry automatically.', 'notice'));
+    const emptyState = element('div', null, 'trend-empty-state');
+    emptyState.append(
+      element('h3', 'No topics match this filter'),
+      element('p', trendItems.length ? 'Try choosing a different status filter or clearing your search keywords.' : 'No live topics available yet. The server will retry automatically.')
+    );
+    target.append(emptyState);
     return;
   }
 
-  // Build analytical table conforming to accessible, responsive table standards
-  const tableWrapper = element('div', null, 'trend-table-wrapper');
-  tableWrapper.tabIndex = 0;
-  tableWrapper.setAttribute('role', 'region');
-  tableWrapper.setAttribute('aria-label', 'Ranked trending topics and content gap analysis');
+  // Build modern analytical leaderboard list
+  const feedList = element('ol', null, 'trend-feed');
+  feedList.setAttribute('role', 'list');
+  feedList.setAttribute('aria-label', 'Ranked trending topics and content gap analysis');
 
-  const tbl = element('table', null, 'trend-table');
-  const thead = element('thead');
-  const hRow = element('tr');
-  ['Rank', 'Topic & Search Signal', 'Trend Status', 'Potential Content Gap', 'Action'].forEach(col => {
-    const th = element('th', col);
-    th.scope = 'col';
-    hRow.append(th);
-  });
-  thead.append(hRow);
-  tbl.append(thead);
-
-  const tbody = element('tbody');
   matches.forEach(item => {
-    const row = element('tr');
+    const cardItem = element('li', null, 'trend-card-item');
 
-    // 1. Rank Column
-    const rankTd = element('td');
-    const rankBadge = element('span', `#${item.rank}`, `trend-rank${item.rank <= 3 ? ` rank-${item.rank}` : ''}`);
-    rankTd.append(rankBadge);
+    // 1. Main Header Row
+    const cardMain = element('div', null, 'trend-card-main');
 
-    // 2. Topic & Details Column
-    const topicTd = element('td');
-    const topicCell = element('div', null, 'trend-topic-cell');
-    const titleLink = element('a', item.title, 'trend-topic-title');
+    // Rank Badge (#1, #2, #3, etc.)
+    const rankBadge = element('span', `#${item.rank}`, `trend-rank-badge${item.rank <= 3 ? ` rank-${item.rank}` : ''}`);
+    rankBadge.setAttribute('aria-label', `Ranked ${item.rank}`);
+
+    // Topic & Metadata Block
+    const infoBlock = element('div', null, 'trend-info-block');
+
+    const titleRow = element('div', null, 'trend-title-row');
+    const titleLink = element('a', item.title, 'trend-title');
     try {
       const url = new URL(item.url);
       if (url.protocol === 'https:' && url.hostname === 'trends.google.com') {
         titleLink.href = url.href;
         titleLink.target = '_blank';
         titleLink.rel = 'noopener noreferrer';
-        titleLink.title = 'Explore on Google Trends';
+        titleLink.title = 'Explore topic on Google Trends Philippines (opens in new tab)';
       }
     } catch { /* keep default */ }
 
+    // External link SVG arrow
+    const extSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    extSvg.setAttribute('class', 'icon trend-ext-icon');
+    extSvg.setAttribute('aria-hidden', 'true');
+    const extUse = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    extUse.setAttribute('href', '#icon-arrow');
+    extSvg.append(extUse);
+    titleLink.append(extSvg);
+    titleRow.append(titleLink);
+
+    // Metadata Row (Momentum + Volume + Geo/Date)
+    const metaRow = element('div', null, 'trend-meta-row');
+    const momentumPill = element('span', `${item.trendSymbol} ${item.trendLabel}`, `trend-momentum-pill trend-momentum-${item.trendTone}`);
+    const volPill = element('span', `${item.search_volume || 'Low'} searches`, 'trend-vol-pill');
     const dateStr = item.published_at ? new Date(item.published_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Recent';
-    const metaSpan = element('div', null, 'trend-topic-meta');
-    metaSpan.append(element('span', 'Google Search · PH'), element('span', `Started ${dateStr}`));
+    const geoPill = element('span', `PH Search · Started ${dateStr}`, 'trend-geo-pill');
+    metaRow.append(momentumPill, volPill, geoPill);
 
-    topicCell.append(titleLink, metaSpan);
-    topicTd.append(topicCell);
+    infoBlock.append(titleRow, metaRow);
 
-    // 3. Trend Status & Volume Column
-    const statusTd = element('td');
-    const badge = element('span', `${item.trendSymbol} ${item.trendLabel}`, `trend-badge trend-badge-${item.trendTone}`);
-    const volText = element('span', `${item.search_volume || 'Low'} searches`, 'trend-volume');
-    statusTd.append(badge, volText);
-
-    // 4. Potential Content Gap Column
-    const gapTd = element('td', null, 'trend-gap-cell');
-    const gapPill = element('span', `${item.gapTier}: ${item.gapType}`, `trend-gap-pill ${item.gapClass}`);
-    const gapDesc = element('p', item.gapDetail, 'trend-gap-text');
-    const gapAngle = element('span', `Recommended Angle: ${item.gapAngle}`, 'trend-gap-angle');
-    gapTd.append(gapPill, gapDesc, gapAngle);
-
-    // 5. Action Column
-    const actionTd = element('td');
-    const useBtn = element('button', 'Use as draft topic', 'trend-action-btn');
+    // Action CTA Button
+    const actionBlock = element('div', null, 'trend-action-block');
+    const useBtn = element('button', null, 'trend-use-topic-btn');
     useBtn.type = 'button';
+    useBtn.append(element('span', 'Use as draft topic'));
+    const arrowSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    arrowSvg.setAttribute('class', 'icon arrow-icon');
+    arrowSvg.setAttribute('aria-hidden', 'true');
+    const arrowUse = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    arrowUse.setAttribute('href', '#icon-arrow');
+    arrowSvg.append(arrowUse);
+    useBtn.append(arrowSvg);
+
     useBtn.addEventListener('click', () => {
       const captionField = $('#video-form')?.elements?.caption;
       if (captionField) {
@@ -815,15 +819,34 @@ function renderTrends() {
         captionField.focus();
       }
     });
-    actionTd.append(useBtn);
+    actionBlock.append(useBtn);
 
-    row.append(rankTd, topicTd, statusTd, gapTd, actionTd);
-    tbody.append(row);
+    cardMain.append(rankBadge, infoBlock, actionBlock);
+
+    // 2. Potential Content Gap Panel
+    const gapPanel = element('div', null, `trend-gap-panel ${item.gapClass}`);
+    const gapHeader = element('div', null, 'trend-gap-header');
+    const gapChip = element('span', `✦ ${item.gapTier} · ${item.gapType}`, 'trend-gap-chip');
+    const gapAudience = element('span', 'Audience Demand Insight', 'trend-gap-audience');
+    gapHeader.append(gapChip, gapAudience);
+
+    const gapDetail = element('p', item.gapDetail, 'trend-gap-detail');
+
+    const hookBox = element('div', null, 'trend-gap-hook-box');
+    const hookIcon = element('span', '💡', 'hook-icon');
+    const hookContent = element('div', null, 'hook-content');
+    const hookLabel = element('strong', 'Recommended Hook: ', 'hook-label');
+    const hookText = element('span', item.gapAngle, 'hook-text');
+    hookContent.append(hookLabel, hookText);
+    hookBox.append(hookIcon, hookContent);
+
+    gapPanel.append(gapHeader, gapDetail, hookBox);
+
+    cardItem.append(cardMain, gapPanel);
+    feedList.append(cardItem);
   });
 
-  tbl.append(tbody);
-  tableWrapper.append(tbl);
-  target.append(tableWrapper);
+  target.append(feedList);
 }
 
 async function loadTrends() {
