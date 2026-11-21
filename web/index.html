@@ -1,132 +1,472 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#252824">
-  <meta name="description" content="Improve your TikTok drafts and turn published performance into clear, practical next steps.">
+  <meta name="description"
+    content="Improve your TikTok drafts and turn published performance into clear, practical next steps.">
   <title>Improve a draft · Reach Lab</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/style.css?v=20261119">
-  <script src="/assets/app.js?v=20261119" defer></script>
+  <link rel="stylesheet" href="/assets/style.css?v=20261122">
+  <script src="/assets/app.js?v=20261122" defer></script>
 </head>
+
 <body>
   <a class="skip-link" href="#main-content">Skip to workspace</a>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="icon-estimate" viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 14l4-4 4 2 4-7M16 5h4v4"/></symbol>
-    <symbol id="icon-chart" viewBox="0 0 24 24"><path d="M5 19v-5M12 19V5M19 19V9"/></symbol>
-    <symbol id="icon-book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/></symbol>
-    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
-    <symbol id="icon-external" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
-    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
-    <symbol id="icon-file" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8l-5-5Zm0 0v5h5M9 12h6M9 16h4"/></symbol>
-    <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
-    <symbol id="icon-signout" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></symbol>
-    <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7v.1"/></symbol>
-    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
-    <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M4 7h7m4 0h5M4 17h3m4 0h9"/><circle cx="13" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+    <symbol id="icon-estimate" viewBox="0 0 24 24">
+      <path d="M4 19V5M4 19h16M8 14l4-4 4 2 4-7M16 5h4v4" />
+    </symbol>
+    <symbol id="icon-chart" viewBox="0 0 24 24">
+      <path d="M5 19v-5M12 19V5M19 19V9" />
+    </symbol>
+    <symbol id="icon-book" viewBox="0 0 24 24">
+      <path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14" />
+    </symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24">
+      <path d="M4 12h16m-6-6 6 6-6 6" />
+    </symbol>
+    <symbol id="icon-external" viewBox="0 0 24 24">
+      <path d="M7 17 17 7M7 7h10v10" />
+    </symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24">
+      <path d="m6 9 6 6 6-6" />
+    </symbol>
+    <symbol id="icon-file" viewBox="0 0 24 24">
+      <path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8l-5-5Zm0 0v5h5M9 12h6M9 16h4" />
+    </symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24">
+      <rect x="5" y="10" width="14" height="11" rx="2" />
+      <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" />
+    </symbol>
+    <symbol id="icon-signout" viewBox="0 0 24 24">
+      <path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
+    </symbol>
+    <symbol id="icon-info" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5M12 7v.1" />
+    </symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24">
+      <path d="m5 12 4 4L19 6" />
+    </symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24">
+      <path d="M4 7h7m4 0h5M4 17h3m4 0h9" />
+      <circle cx="13" cy="7" r="2" />
+      <circle cx="9" cy="17" r="2" />
+    </symbol>
   </svg>
   <aside class="sidebar">
-    <a href="/" class="brand" aria-label="Reach Lab home"><span class="brand-mark" aria-hidden="true"><svg class="icon"><use href="#icon-estimate"/></svg></span><span>Reach<span class="brand-light">lab</span><span class="brand-caption">TIKTOK PERFORMANCE</span></span></a>
-    <div class="navigation-group"><p class="nav-label">WORKSPACE</p><nav aria-label="Workspace">
-      <button type="button" class="nav-button active" data-tab="video" aria-controls="tab-video" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#icon-file"/></svg><span>Improve a draft</span></button>
-      <button type="button" class="nav-button" data-tab="link" aria-controls="tab-link"><svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span>Review a TikTok post</span></button>
-      <button type="button" class="nav-button" data-tab="predict" aria-controls="tab-predict"><svg class="icon" aria-hidden="true"><use href="#icon-estimate"/></svg><span>Quick estimate</span></button>
-      <button type="button" class="nav-button" data-tab="benchmark" aria-controls="tab-benchmark"><svg class="icon" aria-hidden="true"><use href="#icon-chart"/></svg><span>Analyze my numbers</span></button>
-      <button type="button" class="nav-button" data-tab="trends" aria-controls="tab-trends"><svg class="icon" aria-hidden="true"><use href="#icon-chart"/></svg><span>Trending topics</span></button>
-    </nav></div>
-    <div class="sidebar-bottom"><a class="workspace-link" href="/">Home</a><a id="workspace-login" class="workspace-link" href="/login">Sign in</a>
-      <div id="account-panel" class="account-panel hidden"><p><span class="account-provider-label">SIGNED IN WITH</span><strong id="account-provider">Account</strong></p><form action="/auth/logout" method="post"><button class="sign-out-button" type="submit"><svg class="icon" aria-hidden="true"><use href="#icon-signout"/></svg>Sign out</button></form></div>
+    <a href="/" class="brand" aria-label="Reach Lab home"><span class="brand-mark" aria-hidden="true"><svg class="icon">
+          <use href="#icon-estimate" />
+        </svg></span><span>Reach<span class="brand-light">lab</span><span class="brand-caption">TIKTOK
+          PERFORMANCE</span></span></a>
+    <div class="navigation-group">
+      <p class="nav-label">WORKSPACE</p>
+      <nav aria-label="Workspace">
+        <button type="button" class="nav-button active" data-tab="video" aria-controls="tab-video"
+          aria-current="page"><svg class="icon" aria-hidden="true">
+            <use href="#icon-file" />
+          </svg><span>Improve a draft</span></button>
+        <button type="button" class="nav-button" data-tab="link" aria-controls="tab-link"><svg class="icon"
+            aria-hidden="true">
+            <use href="#icon-external" />
+          </svg><span>Review a TikTok post</span></button>
+        <button type="button" class="nav-button" data-tab="predict" aria-controls="tab-predict"><svg class="icon"
+            aria-hidden="true">
+            <use href="#icon-estimate" />
+          </svg><span>Quick estimate</span></button>
+        <button type="button" class="nav-button" data-tab="benchmark" aria-controls="tab-benchmark"><svg class="icon"
+            aria-hidden="true">
+            <use href="#icon-chart" />
+          </svg><span>Analyze my numbers</span></button>
+        <button type="button" class="nav-button" data-tab="trends" aria-controls="tab-trends"><svg class="icon"
+            aria-hidden="true">
+            <use href="#icon-chart" />
+          </svg><span>Trending topics</span></button>
+      </nav>
+    </div>
+    <div class="sidebar-bottom"><a class="workspace-link" href="/">Home</a><a id="workspace-login"
+        class="workspace-link" href="/login">Sign in</a>
+      <div id="account-panel" class="account-panel hidden">
+        <p><span class="account-provider-label">SIGNED IN WITH</span><strong id="account-provider">Account</strong></p>
+        <form action="/auth/logout" method="post"><button class="sign-out-button" type="submit"><svg class="icon"
+              aria-hidden="true">
+              <use href="#icon-signout" />
+            </svg>Sign out</button></form>
+      </div>
     </div>
   </aside>
   <main id="main-content" tabindex="-1">
-    <header class="topbar"><div class="breadcrumb"><span>Workspace</span><span class="breadcrumb-divider" aria-hidden="true">/</span><span id="current-page">Improve a draft</span></div><span id="status" class="status" role="status"><span class="status-dot" aria-hidden="true"></span><span id="status-text">Connecting</span></span></header>
+    <header class="topbar">
+      <div class="breadcrumb"><span>Workspace</span><span class="breadcrumb-divider" aria-hidden="true">/</span><span
+          id="current-page">Improve a draft</span></div><span id="status" class="status" role="status"><span
+          class="status-dot" aria-hidden="true"></span><span id="status-text">Connecting</span></span>
+    </header>
     <div class="page-content">
-      <section class="page-heading" aria-labelledby="page-title"><p id="page-eyebrow" class="eyebrow">BEFORE YOU POST</p><h1 id="page-title" tabindex="-1">Build your video around the goal.</h1><p id="page-description">Choose an audience or commerce goal. Review the draft, understand the evidence, and leave with one test to run.</p></section>
+      <section class="page-heading" aria-labelledby="page-title">
+        <p id="page-eyebrow" class="eyebrow">BEFORE YOU POST</p>
+        <h1 id="page-title" tabindex="-1">Build your video around the goal.</h1>
+        <p id="page-description">Choose an audience or commerce goal. Review the draft, understand the evidence, and
+          leave with one test to run.</p>
+      </section>
       <div id="service-error" class="notice error hidden" role="alert"></div>
       <section id="tab-trends" class="tab-panel hidden" aria-label="Trending topics">
-        <div class="card trends-toolbar"><div><p class="eyebrow">PHILIPPINES ? GOOGLE SEARCH</p><h2>Find a topic that fits your audience.</h2><p id="trends-status" role="status">Loading the latest available feed?</p></div><label for="trend-filter">Filter topics<input type="search" id="trend-filter" placeholder="Try a product, sport or topic"></label><button type="button" id="trends-refresh" class="submit-button">Check for updates</button></div>
-        <p class="field-help">Updates automatically every ten minutes while the server runs. Search interest is a starting point for an idea; it does not measure TikTok popularity or sales potential.</p>
+        <div class="card trends-toolbar">
+          <div>
+            <p class="eyebrow">PHILIPPINES ? GOOGLE SEARCH</p>
+            <h2>Find a topic that fits your audience.</h2>
+            <p id="trends-status" role="status">Loading the latest available feed?</p>
+          </div><label for="trend-filter">Filter topics<input type="search" id="trend-filter"
+              placeholder="Try a product, sport or topic"></label><button type="button" id="trends-refresh"
+            class="submit-button">Check for updates</button>
+        </div>
+        <p class="field-help">Updates automatically every ten minutes while the server runs. Search interest is a
+          starting point for an idea; it does not measure TikTok popularity or sales potential.</p>
         <div id="trend-list" class="trend-grid" aria-live="polite"></div>
-        <div class="card trends-resource"><h2>Explore TikTok styles and sounds</h2><p>Use Creative Center to check current hashtags, creative examples and music rights for your market. Automated TikTok Discovery requires approved Business API access; account login alone does not enable it.</p><a class="text-link" href="https://ads.tiktok.com/business/creativecenter/" target="_blank" rel="noopener noreferrer">Open TikTok Creative Center</a><p class="field-help">For product promotions, confirm the sound's commercial-use permission. AI uses fresh search topics only when relevant; creative technique guidance remains sourced and dated.</p></div>
+        <div class="card trends-resource">
+          <h2>Explore TikTok styles and sounds</h2>
+          <p>Use Creative Center to check current hashtags, creative examples and music rights for your market.
+            Automated TikTok Discovery requires approved Business API access; account login alone does not enable it.
+          </p><a class="text-link" href="https://ads.tiktok.com/business/creativecenter/" target="_blank"
+            rel="noopener noreferrer">Open TikTok Creative Center</a>
+          <p class="field-help">For product promotions, confirm the sound's commercial-use permission. AI uses fresh
+            search topics only when relevant; creative technique guidance remains sourced and dated.</p>
+        </div>
       </section>
       <section id="tab-predict" class="tab-panel hidden" aria-label="Quick estimate">
         <div class="workspace-grid">
           <form id="predict-form" class="card form-card">
-            <div class="card-header"><h2>Video details</h2><button type="button" id="example" class="secondary-button"><svg class="icon" aria-hidden="true"><use href="#icon-file"/></svg><span>Load example</span></button></div>
-            <div class="form-body">
-              <div class="field"><label for="caption">Caption <span class="optional">Optional</span></label><textarea id="caption" name="caption" maxlength="10000" rows="4" placeholder="What's the story behind your video?" aria-describedby="caption-count"></textarea><div class="field-meta"><span>The caption you plan to publish.</span><span id="caption-count">0 / 10,000</span></div></div>
-              <div class="form-grid publication-grid">
-                <div class="field"><label for="duration">Video duration</label><div class="input-with-unit"><input id="duration" name="duration" type="number" min="1" max="3600" step="1" value="30" required aria-describedby="duration-unit"><span id="duration-unit" class="input-unit">seconds</span></div></div>
-                <div class="field"><label for="scheduled-at">Posting time <span class="optional">Local time</span></label><input id="scheduled-at" name="scheduled_at" type="datetime-local" required></div>
-              </div>
-              <div class="field"><label for="challenges">Hashtags <span class="optional">Optional</span></label><input id="challenges" name="challenges" maxlength="5000" placeholder="cooking, recipe, quickdinner" aria-describedby="hashtag-help"><p id="hashtag-help" class="field-help">Separate with commas. Up to 50 hashtags.</p></div>
-              <details class="optional-details"><summary><span>Audio &amp; location<span class="optional">Optional details</span></span><svg class="icon chevron" aria-hidden="true"><use href="#icon-chevron"/></svg></summary><div class="disclosure-body"><p class="field-help">Leave unknown details blank. A tagged place describes location, not your video's topic.</p><div class="form-grid">
-                <div class="field"><label for="music-duration">Audio duration</label><div class="input-with-unit"><input id="music-duration" name="music_duration" type="number" min="1" max="7200" placeholder="Unknown" aria-describedby="audio-unit"><span id="audio-unit" class="input-unit">seconds</span></div></div>
-                <div class="field"><label for="music-original">Audio source</label><select id="music-original" name="music_original"><option value="unknown">Unknown</option><option value="original">Original audio</option><option value="licensed">Reused / licensed audio</option></select></div>
-                <div class="field"><label for="poi-category">Tagged place category</label><input id="poi-category" name="poi_category" maxlength="120" placeholder="e.g. Food and Drink"></div>
-                <div class="field"><label for="poi-type">Broad place type</label><input id="poi-type" name="poi_type" maxlength="120" placeholder="Unknown"></div>
-              </div></div></details>
+            <div class="card-header">
+              <h2>Video details</h2><button type="button" id="example" class="secondary-button"><svg class="icon"
+                  aria-hidden="true">
+                  <use href="#icon-file" />
+                </svg><span>Load example</span></button>
             </div>
-            <div class="form-actions"><button class="primary" type="submit"><span class="button-label">Estimate potential</span><svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></button><p class="privacy-note"><svg class="icon" aria-hidden="true"><use href="#icon-lock"/></svg>Your caption isn't saved.</p></div>
+            <div class="form-body">
+              <div class="field"><label for="caption">Caption <span class="optional">Optional</span></label><textarea
+                  id="caption" name="caption" maxlength="10000" rows="4"
+                  placeholder="What's the story behind your video?" aria-describedby="caption-count"></textarea>
+                <div class="field-meta"><span>The caption you plan to publish.</span><span id="caption-count">0 /
+                    10,000</span></div>
+              </div>
+              <div class="form-grid publication-grid">
+                <div class="field"><label for="duration">Video duration</label>
+                  <div class="input-with-unit"><input id="duration" name="duration" type="number" min="1" max="3600"
+                      step="1" value="30" required aria-describedby="duration-unit"><span id="duration-unit"
+                      class="input-unit">seconds</span></div>
+                </div>
+                <div class="field"><label for="scheduled-at">Posting time <span class="optional">Local
+                      time</span></label><input id="scheduled-at" name="scheduled_at" type="datetime-local" required>
+                </div>
+              </div>
+              <div class="field"><label for="challenges">Hashtags <span class="optional">Optional</span></label><input
+                  id="challenges" name="challenges" maxlength="5000" placeholder="cooking, recipe, quickdinner"
+                  aria-describedby="hashtag-help">
+                <p id="hashtag-help" class="field-help">Separate with commas. Up to 50 hashtags.</p>
+              </div>
+              <details class="optional-details">
+                <summary><span>Audio &amp; location<span class="optional">Optional details</span></span><svg
+                    class="icon chevron" aria-hidden="true">
+                    <use href="#icon-chevron" />
+                  </svg></summary>
+                <div class="disclosure-body">
+                  <p class="field-help">Leave unknown details blank. A tagged place describes location, not your video's
+                    topic.</p>
+                  <div class="form-grid">
+                    <div class="field"><label for="music-duration">Audio duration</label>
+                      <div class="input-with-unit"><input id="music-duration" name="music_duration" type="number"
+                          min="1" max="7200" placeholder="Unknown" aria-describedby="audio-unit"><span id="audio-unit"
+                          class="input-unit">seconds</span></div>
+                    </div>
+                    <div class="field"><label for="music-original">Audio source</label><select id="music-original"
+                        name="music_original">
+                        <option value="unknown">Unknown</option>
+                        <option value="original">Original audio</option>
+                        <option value="licensed">Reused / licensed audio</option>
+                      </select></div>
+                    <div class="field"><label for="poi-category">Tagged place category</label><input id="poi-category"
+                        name="poi_category" maxlength="120" placeholder="e.g. Food and Drink"></div>
+                    <div class="field"><label for="poi-type">Broad place type</label><input id="poi-type"
+                        name="poi_type" maxlength="120" placeholder="Unknown"></div>
+                  </div>
+                </div>
+              </details>
+            </div>
+            <div class="form-actions"><button class="primary" type="submit"><span class="button-label">Estimate
+                  potential</span><svg class="icon" aria-hidden="true">
+                  <use href="#icon-arrow" />
+                </svg></button>
+              <p class="privacy-note"><svg class="icon" aria-hidden="true">
+                  <use href="#icon-lock" />
+                </svg>Your caption isn't saved.</p>
+            </div>
           </form>
           <aside class="results-column" aria-label="Your estimate">
-            <div id="predict-result" class="card result-card" aria-live="polite" aria-atomic="true" tabindex="-1"><div class="result-heading"><span class="eyebrow">YOUR ESTIMATE</span><span class="result-state">Awaiting details</span></div><div class="empty-result"><svg class="icon result-icon" aria-hidden="true"><use href="#icon-estimate"/></svg><h2>A little data.<br>A clearer picture.</h2><p>Add your video details to see how its metadata compares with historical high-reach posts.</p></div><div class="result-footnote"><svg class="icon" aria-hidden="true"><use href="#icon-info"/></svg><span>A probability estimate, not a view forecast.</span></div></div>
-            <div class="method-note"><h3>What you're measuring</h3><p>The chance of reaching the historical top 5% of views for a video's age.</p><p class="method-limits">Metadata only. The model doesn't watch your video or know your audience size.</p></div>
+            <div id="predict-result" class="card result-card" aria-live="polite" aria-atomic="true" tabindex="-1">
+              <div class="result-heading"><span class="eyebrow">YOUR ESTIMATE</span><span class="result-state">Awaiting
+                  details</span></div>
+              <div class="empty-result"><svg class="icon result-icon" aria-hidden="true">
+                  <use href="#icon-estimate" />
+                </svg>
+                <h2>A little data.<br>A clearer picture.</h2>
+                <p>Add your video details to see how its metadata compares with historical high-reach posts.</p>
+              </div>
+              <div class="result-footnote"><svg class="icon" aria-hidden="true">
+                  <use href="#icon-info" />
+                </svg><span>A probability estimate, not a view forecast.</span></div>
+            </div>
+            <div class="method-note">
+              <h3>What you're measuring</h3>
+              <p>The chance of reaching the historical top 5% of views for a video's age.</p>
+              <p class="method-limits">Metadata only. The model doesn't watch your video or know your audience size.</p>
+            </div>
           </aside>
         </div>
       </section>
       <section id="tab-video" class="tab-panel" aria-label="Improve an uploaded video draft">
         <div class="workspace-grid">
           <form id="video-form" class="card form-card">
-            <div class="card-header"><h2>Your video draft</h2><span class="subtle-label">Before you post</span></div>
-            <div class="form-body">
-              <div class="field"><label for="video-file">Video file</label><input id="video-file" name="video" type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" required aria-describedby="video-help"><p id="video-help" class="field-help">MP4, MOV or WebM. Up to 50 MiB and 3 minutes. Duration and video properties are measured from the file.</p></div>
-              <video id="video-preview" class="upload-preview hidden" controls muted preload="metadata" aria-label="Selected draft preview"></video>
-              <div class="field"><label for="video-caption">Proposed caption <span class="optional">Optional</span></label><textarea id="video-caption" name="caption" maxlength="10000" rows="3" placeholder="The caption you plan to publish"></textarea></div>
-              <div class="field"><label for="video-goal">What should this video do?</label><select id="video-goal" name="goal"><option value="reach">Reach new viewers</option><option value="engagement">Start a conversation</option><option value="saves">Give people something to save</option><option value="shares">Give people something to share</option></select></div>
-              <div class="field"><label for="video-audience">Who is it for? <span class="optional">Optional</span></label><input id="video-audience" name="audience" maxlength="200" placeholder="e.g. Students cooking on a budget"><p class="field-help">Helps Gemini tailor its suggestions to the people you want to reach.</p></div>
-              <details class="optional-details"><summary><span>Posting details<span class="optional">Optional context</span></span><svg class="icon chevron" aria-hidden="true"><use href="#icon-chevron"/></svg></summary><div class="disclosure-body"><div class="field"><label for="video-scheduled-at">Planned posting time <span class="optional">Local time</span></label><input id="video-scheduled-at" name="scheduled_at" type="datetime-local" required></div><div class="field"><label for="video-challenges">Hashtags <span class="optional">Comma separated</span></label><input id="video-challenges" name="challenges" maxlength="5000" placeholder="cooking, recipe"></div></div></details>
-              <div class="provider-box"><p id="gemini-status" class="field-help" role="status">Checking Gemini availability…</p><label class="checkbox-field" for="video-gemini"><input id="video-gemini" name="gemini" type="checkbox" aria-describedby="gemini-status"><span>Include Gemini editing advice. I consent to sending this video, caption, audience, product brief and planned details to Google.</span></label><p class="field-help">Adds a review of the opening, pacing and clarity. Refreshing never calls Gemini. Saved reviews are reused when inputs are unchanged; a new review uses API quota.</p><details class="provider-details"><summary>Privacy and API usage</summary><p class="field-help">Interrupted attempts are not automatically retried. <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">Google's API data terms</a> apply, including data use on the unpaid tier.</p></details></div>
+            <div class="card-header">
+              <h2>Your video draft</h2><span class="subtle-label">Before you post</span>
             </div>
-            <div class="form-actions"><button class="primary" type="submit"><span class="button-label">Review my draft</span><svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></button><p class="privacy-note">The temporary upload is deleted after analysis. Gemini file deletion is attempted after review.</p></div>
+            <div class="form-body">
+              <div class="field"><label for="video-file">Video file</label><input id="video-file" name="video"
+                  type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" required
+                  aria-describedby="video-help">
+                <p id="video-help" class="field-help">MP4, MOV or WebM. Up to 50 MiB and 3 minutes. Duration and video
+                  properties are measured from the file.</p>
+              </div>
+              <video id="video-preview" class="upload-preview hidden" controls muted preload="metadata"
+                aria-label="Selected draft preview"></video>
+              <div class="field"><label for="video-caption">Proposed caption <span
+                    class="optional">Optional</span></label><textarea id="video-caption" name="caption"
+                  maxlength="10000" rows="3" placeholder="The caption you plan to publish"></textarea></div>
+              <div class="field"><label for="video-goal">What should this video do?</label><select id="video-goal"
+                  name="goal">
+                  <option value="reach">Reach new viewers</option>
+                  <option value="engagement">Start a conversation</option>
+                  <option value="saves">Give people something to save</option>
+                  <option value="shares">Give people something to share</option>
+                </select></div>
+              <div class="field"><label for="video-audience">Who is it for? <span
+                    class="optional">Optional</span></label><input id="video-audience" name="audience" maxlength="200"
+                  placeholder="e.g. Students cooking on a budget">
+                <p class="field-help">Helps Gemini tailor its suggestions to the people you want to reach.</p>
+              </div>
+              <details class="optional-details">
+                <summary><span>Posting details<span class="optional">Optional context</span></span><svg
+                    class="icon chevron" aria-hidden="true">
+                    <use href="#icon-chevron" />
+                  </svg></summary>
+                <div class="disclosure-body">
+                  <div class="field"><label for="video-scheduled-at">Planned posting time <span class="optional">Local
+                        time</span></label><input id="video-scheduled-at" name="scheduled_at" type="datetime-local"
+                      required></div>
+                  <div class="field"><label for="video-challenges">Hashtags <span class="optional">Comma
+                        separated</span></label><input id="video-challenges" name="challenges" maxlength="5000"
+                      placeholder="cooking, recipe"></div>
+                </div>
+              </details>
+              <div class="provider-box">
+                <p id="gemini-status" class="field-help" role="status">Checking Gemini availability…</p><label
+                  class="checkbox-field" for="video-gemini"><input id="video-gemini" name="gemini" type="checkbox"
+                    aria-describedby="gemini-status"><span>Include Gemini editing advice. I consent to sending this
+                    video, caption, audience, product brief and planned details to Google.</span></label>
+                <p class="field-help">Adds a review of the opening, pacing and clarity. Refreshing never calls Gemini.
+                  Saved reviews are reused when inputs are unchanged; a new review uses API quota.</p>
+                <details class="provider-details">
+                  <summary>Privacy and API usage</summary>
+                  <p class="field-help">Interrupted attempts are not automatically retried. <a
+                      href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">Google's
+                      API data terms</a> apply, including data use on the unpaid tier.</p>
+                </details>
+              </div>
+            </div>
+            <div class="form-actions"><button class="primary" type="submit"><span class="button-label">Review my
+                  draft</span><svg class="icon" aria-hidden="true">
+                  <use href="#icon-arrow" />
+                </svg></button>
+              <p class="privacy-note">The temporary upload is deleted after analysis. Gemini file deletion is attempted
+                after review.</p>
+            </div>
           </form>
-          <aside class="results-column" aria-label="Uploaded video analysis"><div id="video-result" class="card result-card" aria-live="polite" aria-atomic="true" tabindex="-1"><div class="result-heading"><span class="eyebrow">YOUR DRAFT REVIEW</span><span class="result-state">Awaiting video</span></div><div class="empty-result"><svg class="icon result-icon" aria-hidden="true"><use href="#icon-file"/></svg><h2>A focused review.<br>A measurable next test.</h2><p>Choose a goal first. Commerce reviews focus on the product, its proof and the next shopping step. Include AI for direct observations of the uploaded video.</p></div></div><div class="method-note"><h3>Advice you can act on</h3><p>Measured checks and a historical model provide context. Gemini can watch the draft and suggest edits; future views remain uncertain.</p></div></aside>
+          <aside class="results-column" aria-label="Uploaded video analysis">
+            <div id="video-result" class="card result-card" aria-live="polite" aria-atomic="true" tabindex="-1">
+              <div class="result-heading"><span class="eyebrow">YOUR DRAFT REVIEW</span><span
+                  class="result-state">Awaiting video</span></div>
+              <div class="empty-result"><svg class="icon result-icon" aria-hidden="true">
+                  <use href="#icon-file" />
+                </svg>
+                <h2>A focused review.<br>A measurable next test.</h2>
+                <p>Choose a goal first. Commerce reviews focus on the product, its proof and the next shopping step.
+                  Include AI for direct observations of the uploaded video.</p>
+              </div>
+            </div>
+            <div class="method-note">
+              <h3>Advice you can act on</h3>
+              <p>Measured checks and a historical model provide context. Gemini can watch the draft and suggest edits;
+                future views remain uncertain.</p>
+            </div>
+          </aside>
         </div>
       </section>
       <section id="tab-link" class="tab-panel hidden" aria-label="Inspect a TikTok video link">
         <div class="workspace-grid">
-          <form id="link-form" class="card form-card"><div class="card-header"><h2>Published TikTok video</h2></div><div class="form-body">
-            <div class="field"><label for="tiktok-url">TikTok video link</label><input id="tiktok-url" name="url" type="url" maxlength="2048" placeholder="https://www.tiktok.com/@creator/video/…" required aria-describedby="link-help"><p id="link-help" class="field-help">Full video links and vm.tiktok.com / vt.tiktok.com share links work. See how reach and audience response compare with historical posts of a similar age.</p></div>
-            <div class="field"><label for="link-goal">What matters most for this post?</label><select id="link-goal" name="goal"><option value="reach">Reaching new viewers</option><option value="engagement">Starting a conversation</option><option value="saves">Getting saves</option><option value="shares">Getting shares</option></select></div>
-            <div class="field"><label for="link-audience">Who was it for? <span class="optional">Optional</span></label><input id="link-audience" name="audience" maxlength="200" placeholder="e.g. Students cooking on a budget"><p class="field-help">Helps tailor the next steps to the people you want to reach.</p></div>
-            <details id="link-snapshot-details" class="optional-details"><summary><span>Provide your recorded counts<span class="optional">If retrieval is unavailable</span></span><svg class="icon chevron" aria-hidden="true"><use href="#icon-chevron"/></svg></summary><div class="disclosure-body">
-              <label class="checkbox-field" for="link-use-snapshot"><input id="link-use-snapshot" name="use_snapshot" type="checkbox"><span>Use my same-time snapshot for this link</span></label><p class="field-help">Enter counts and video age measured at the same time. These are labeled as user supplied.</p><div class="form-grid">
-                <div class="field"><label for="link-views">Views</label><input id="link-views" name="views" type="number" min="0" max="1000000000000"></div><div class="field"><label for="link-age-days">Video age (days)</label><input id="link-age-days" name="age_days" type="number" step="any" min="0" max="10000"></div>
-                <div class="field"><label for="link-likes">Likes</label><input id="link-likes" name="likes" type="number" min="0" max="1000000000000"></div><div class="field"><label for="link-comments">Comments</label><input id="link-comments" name="comments" type="number" min="0" max="1000000000000"></div>
-                <div class="field"><label for="link-shares">Shares</label><input id="link-shares" name="shares" type="number" min="0" max="1000000000000"></div><div class="field"><label for="link-saves">Saves</label><input id="link-saves" name="saves" type="number" min="0" max="1000000000000"></div>
-              </div></div></details>
-            <div class="provider-box"><p id="link-gemini-status" class="field-help" role="status">Checking Gemini availability…</p><label class="checkbox-field" for="link-gemini"><input id="link-gemini" name="gemini" type="checkbox" aria-describedby="link-gemini-status"><span>Include Gemini performance advice. I consent to sending this post's caption, performance and sales counts, analytics, audience and product brief to Google.</span></label><p class="field-help">Helps explain what to repeat, change and measure next. Only text and analytics are sent; Gemini does not watch the linked video. Refreshing never calls Gemini; a new interpretation uses API quota.</p><details class="provider-details"><summary>Privacy and API usage</summary><p class="field-help">Saved interpretations are reused when inputs are unchanged. Interrupted attempts are not automatically retried. <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">Google's API data terms</a> apply, including data use on the unpaid tier.</p></details></div>
-          </div><div class="form-actions"><button class="primary" type="submit"><span class="button-label">Inspect performance</span><svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></button><p class="privacy-note">Retrieval may be limited by TikTok. Missing counts are never treated as zero.</p></div></form>
-          <aside class="results-column" aria-label="TikTok link inspection"><div id="link-result" class="card result-card" aria-live="polite" aria-atomic="true" tabindex="-1"><div class="result-heading"><span class="eyebrow">LINK INSPECTION</span><span class="result-state">Awaiting link</span></div><div class="empty-result"><svg class="icon result-icon" aria-hidden="true"><use href="#icon-external"/></svg><h2>See how your<br>post compares.</h2><p>Inspect public counts or a connected account's video. If TikTok withholds counts, add your snapshot to complete the comparison.</p></div></div></aside>
+          <form id="link-form" class="card form-card">
+            <div class="card-header">
+              <h2>Published TikTok video</h2>
+            </div>
+            <div class="form-body">
+              <div class="field"><label for="tiktok-url">TikTok video link</label><input id="tiktok-url" name="url"
+                  type="url" maxlength="2048" placeholder="https://www.tiktok.com/@creator/video/…" required
+                  aria-describedby="link-help">
+                <p id="link-help" class="field-help">Full video links and vm.tiktok.com / vt.tiktok.com share links
+                  work. See how reach and audience response compare with historical posts of a similar age.</p>
+              </div>
+              <div class="field"><label for="link-goal">What matters most for this post?</label><select id="link-goal"
+                  name="goal">
+                  <option value="reach">Reaching new viewers</option>
+                  <option value="engagement">Starting a conversation</option>
+                  <option value="saves">Getting saves</option>
+                  <option value="shares">Getting shares</option>
+                </select></div>
+              <div class="field"><label for="link-audience">Who was it for? <span
+                    class="optional">Optional</span></label><input id="link-audience" name="audience" maxlength="200"
+                  placeholder="e.g. Students cooking on a budget">
+                <p class="field-help">Helps tailor the next steps to the people you want to reach.</p>
+              </div>
+              <details id="link-snapshot-details" class="optional-details">
+                <summary><span>Provide your recorded counts<span class="optional">If retrieval is
+                      unavailable</span></span><svg class="icon chevron" aria-hidden="true">
+                    <use href="#icon-chevron" />
+                  </svg></summary>
+                <div class="disclosure-body">
+                  <label class="checkbox-field" for="link-use-snapshot"><input id="link-use-snapshot"
+                      name="use_snapshot" type="checkbox"><span>Use my same-time snapshot for this link</span></label>
+                  <p class="field-help">Enter counts and video age measured at the same time. These are labeled as user
+                    supplied.</p>
+                  <div class="form-grid">
+                    <div class="field"><label for="link-views">Views</label><input id="link-views" name="views"
+                        type="number" min="0" max="1000000000000"></div>
+                    <div class="field"><label for="link-age-days">Video age (days)</label><input id="link-age-days"
+                        name="age_days" type="number" step="any" min="0" max="10000"></div>
+                    <div class="field"><label for="link-likes">Likes</label><input id="link-likes" name="likes"
+                        type="number" min="0" max="1000000000000"></div>
+                    <div class="field"><label for="link-comments">Comments</label><input id="link-comments"
+                        name="comments" type="number" min="0" max="1000000000000"></div>
+                    <div class="field"><label for="link-shares">Shares</label><input id="link-shares" name="shares"
+                        type="number" min="0" max="1000000000000"></div>
+                    <div class="field"><label for="link-saves">Saves</label><input id="link-saves" name="saves"
+                        type="number" min="0" max="1000000000000"></div>
+                  </div>
+                </div>
+              </details>
+              <div class="provider-box">
+                <p id="link-gemini-status" class="field-help" role="status">Checking Gemini availability…</p><label
+                  class="checkbox-field" for="link-gemini"><input id="link-gemini" name="gemini" type="checkbox"
+                    aria-describedby="link-gemini-status"><span>Include Gemini performance advice. I consent to sending
+                    this post's caption, performance and sales counts, analytics, audience and product brief to
+                    Google.</span></label>
+                <p class="field-help">Helps explain what to repeat, change and measure next. Only text and analytics are
+                  sent; Gemini does not watch the linked video. Refreshing never calls Gemini; a new interpretation uses
+                  API quota.</p>
+                <details class="provider-details">
+                  <summary>Privacy and API usage</summary>
+                  <p class="field-help">Saved interpretations are reused when inputs are unchanged. Interrupted attempts
+                    are not automatically retried. <a href="https://ai.google.dev/gemini-api/terms" target="_blank"
+                      rel="noopener noreferrer">Google's API data terms</a> apply, including data use on the unpaid
+                    tier.</p>
+                </details>
+              </div>
+            </div>
+            <div class="form-actions"><button class="primary" type="submit"><span class="button-label">Inspect
+                  performance</span><svg class="icon" aria-hidden="true">
+                  <use href="#icon-arrow" />
+                </svg></button>
+              <p class="privacy-note">Retrieval may be limited by TikTok. Missing counts are never treated as zero.</p>
+            </div>
+          </form>
+          <aside class="results-column" aria-label="TikTok link inspection">
+            <div id="link-result" class="card result-card" aria-live="polite" aria-atomic="true" tabindex="-1">
+              <div class="result-heading"><span class="eyebrow">LINK INSPECTION</span><span
+                  class="result-state">Awaiting link</span></div>
+              <div class="empty-result"><svg class="icon result-icon" aria-hidden="true">
+                  <use href="#icon-external" />
+                </svg>
+                <h2>See how your<br>post compares.</h2>
+                <p>Inspect public counts or a connected account's video. If TikTok withholds counts, add your snapshot
+                  to complete the comparison.</p>
+              </div>
+            </div>
+          </aside>
         </div>
       </section>
       <section id="tab-benchmark" class="tab-panel hidden" aria-label="Check performance">
         <div class="workspace-grid">
-          <form id="benchmark-form" class="card form-card"><div class="card-header"><h2>Your video snapshot</h2><span class="subtle-label">Published video</span></div><div class="form-body"><p class="form-intro">Use views and age recorded at the same moment.</p><div class="form-grid">
-            <div class="field"><label for="views">Total views</label><input id="views" type="number" name="views" min="0" max="1000000000000" value="10000" required></div>
-            <div class="field"><label for="age-days">Video age</label><div class="input-with-unit"><input id="age-days" type="number" name="age_days" min="0" max="10000" step="any" value="10" required aria-describedby="age-unit"><span id="age-unit" class="input-unit">days</span></div></div>
-          </div><details class="optional-details"><summary><span>Engagement counts<span class="optional">Optional details</span></span><svg class="icon chevron" aria-hidden="true"><use href="#icon-chevron"/></svg></summary><div class="disclosure-body"><div class="form-grid">
-            <div class="field"><label for="likes">Likes</label><input id="likes" name="likes" type="number" min="0" max="1000000000000" placeholder="Not provided"></div>
-            <div class="field"><label for="comments">Comments</label><input id="comments" name="comments" type="number" min="0" max="1000000000000" placeholder="Not provided"></div>
-            <div class="field"><label for="shares">Shares</label><input id="shares" name="shares" type="number" min="0" max="1000000000000" placeholder="Not provided"></div>
-            <div class="field"><label for="saves">Saves</label><input id="saves" name="saves" type="number" min="0" max="1000000000000" placeholder="Not provided"></div>
-          </div></div></details></div><div class="form-actions"><button class="primary" type="submit"><span class="button-label">Compare performance</span><svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></button><p class="privacy-note">Compared with videos of a similar age.</p></div></form>
-          <aside class="results-column" aria-label="Your performance comparison"><div id="benchmark-result" class="card result-card" aria-live="polite" aria-atomic="true" tabindex="-1"><div class="result-heading"><span class="eyebrow">YOUR COMPARISON</span><span class="result-state">Awaiting snapshot</span></div><div class="empty-result"><svg class="icon result-icon" aria-hidden="true"><use href="#icon-chart"/></svg><h2>Give your views<br>some context.</h2><p>See whether your video reached the top 5% of views in its historical age group.</p></div><div class="result-footnote"><svg class="icon" aria-hidden="true"><use href="#icon-info"/></svg><span>Unsupported age groups return no verdict.</span></div></div></aside>
+          <form id="benchmark-form" class="card form-card">
+            <div class="card-header">
+              <h2>Your video snapshot</h2><span class="subtle-label">Published video</span>
+            </div>
+            <div class="form-body">
+              <p class="form-intro">Use views and age recorded at the same moment.</p>
+              <div class="form-grid">
+                <div class="field"><label for="views">Total views</label><input id="views" type="number" name="views"
+                    min="0" max="1000000000000" value="10000" required></div>
+                <div class="field"><label for="age-days">Video age</label>
+                  <div class="input-with-unit"><input id="age-days" type="number" name="age_days" min="0" max="10000"
+                      step="any" value="10" required aria-describedby="age-unit"><span id="age-unit"
+                      class="input-unit">days</span></div>
+                </div>
+              </div>
+              <details class="optional-details">
+                <summary><span>Engagement counts<span class="optional">Optional details</span></span><svg
+                    class="icon chevron" aria-hidden="true">
+                    <use href="#icon-chevron" />
+                  </svg></summary>
+                <div class="disclosure-body">
+                  <div class="form-grid">
+                    <div class="field"><label for="likes">Likes</label><input id="likes" name="likes" type="number"
+                        min="0" max="1000000000000" placeholder="Not provided"></div>
+                    <div class="field"><label for="comments">Comments</label><input id="comments" name="comments"
+                        type="number" min="0" max="1000000000000" placeholder="Not provided"></div>
+                    <div class="field"><label for="shares">Shares</label><input id="shares" name="shares" type="number"
+                        min="0" max="1000000000000" placeholder="Not provided"></div>
+                    <div class="field"><label for="saves">Saves</label><input id="saves" name="saves" type="number"
+                        min="0" max="1000000000000" placeholder="Not provided"></div>
+                  </div>
+                </div>
+              </details>
+            </div>
+            <div class="form-actions"><button class="primary" type="submit"><span class="button-label">Compare
+                  performance</span><svg class="icon" aria-hidden="true">
+                  <use href="#icon-arrow" />
+                </svg></button>
+              <p class="privacy-note">Compared with videos of a similar age.</p>
+            </div>
+          </form>
+          <aside class="results-column" aria-label="Your performance comparison">
+            <div id="benchmark-result" class="card result-card" aria-live="polite" aria-atomic="true" tabindex="-1">
+              <div class="result-heading"><span class="eyebrow">YOUR COMPARISON</span><span
+                  class="result-state">Awaiting snapshot</span></div>
+              <div class="empty-result"><svg class="icon result-icon" aria-hidden="true">
+                  <use href="#icon-chart" />
+                </svg>
+                <h2>Give your views<br>some context.</h2>
+                <p>See whether your video reached the top 5% of views in its historical age group.</p>
+              </div>
+              <div class="result-footnote"><svg class="icon" aria-hidden="true">
+                  <use href="#icon-info" />
+                </svg><span>Unsupported age groups return no verdict.</span></div>
+            </div>
+          </aside>
         </div>
       </section>
-      <footer><span>Reach Lab <span class="footer-divider" aria-hidden="true">/</span> Historical data. Honest limits.</span></footer>
+      <footer><span>Reach Lab <span class="footer-divider" aria-hidden="true">/</span> Historical data. Honest
+          limits.</span></footer>
     </div>
   </main>
 </body>
+
 </html>

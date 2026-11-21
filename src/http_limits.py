@@ -94,7 +94,12 @@ class RequestLimitsMiddleware:
             if authenticated_user is not None:
                 scope.setdefault("state", {})["authenticated_user"] = authenticated_user
         api_key_valid = bool(expected and secrets.compare_digest(headers.get(b"x-api-key", b""), expected.encode()))
-        if scope["path"].startswith("/api/") and expected and not api_key_valid and authenticated_user is None:
+        try:
+            local_loopback = ipaddress.ip_address(client[0]).is_loopback
+        except ValueError:
+            local_loopback = client[0] == "testclient"
+        local_preview = self.security is not None and self.security.app_env == "local" and local_loopback
+        if scope["path"].startswith("/api/") and expected and not api_key_valid and authenticated_user is None and not local_preview:
             return await JSONResponse({"detail": "Sign in or provide an authorized API key"}, status_code=401)(scope, receive, send)
         if scope["path"].startswith("/api/") and not expected and self.security is not None and self.security.app_env == "production" and authenticated_user is None:
             return await JSONResponse({"detail": "Sign in to use this workspace"}, status_code=401)(scope, receive, send)
