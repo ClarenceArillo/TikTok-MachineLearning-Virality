@@ -1,11 +1,11 @@
-﻿const $ = (selector, parent = document) => parent.querySelector(selector);
-const format = (value, digits = 0) => value == null ? "Unavailable" : Number(value).toLocaleString(undefined, {maximumFractionDigits: digits});
+const $ = (selector, parent = document) => parent.querySelector(selector);
+const format = (value, digits = 0) => value == null ? "Unavailable" : Number(value).toLocaleString(undefined, { maximumFractionDigits: digits });
 const pages = {
-  trends: {title: "Trending topics", eyebrow: "CONTENT DISCOVERY", heading: "Start with what people are searching.", description: "Explore Philippine search trends, check their source, and turn a relevant topic into your next content experiment."},
-  predict: {title: "Quick estimate", eyebrow: "BEFORE YOU POST", heading: "Get an early sense of potential.", description: "Only have an idea? Check its planned details, or upload a draft for specific editing feedback."},
-  video: {title: "Improve a draft", eyebrow: "BEFORE YOU POST", heading: "Build your video around the goal.", description: "Choose an audience or commerce goal. Review the draft, understand the evidence, and leave with one test to run."},
-  link: {title: "Review a TikTok post", eyebrow: "AFTER YOU POST", heading: "Choose your next test from the data.", description: "Review reach and viewer response, or follow product interest through clicks, orders and earnings."},
-  benchmark: {title: "Analyze my numbers", eyebrow: "YOUR RECORDED ANALYTICS", heading: "See which step needs a closer look.", description: "Use recorded audience or Shop analytics. Product reports work without a TikTok link or an AI call."},
+  trends: { title: "Trending topics", eyebrow: "CONTENT DISCOVERY", heading: "Start with what people are searching.", description: "Explore Philippine search trends, check their source, and turn a relevant topic into your next content experiment." },
+  predict: { title: "Quick estimate", eyebrow: "BEFORE YOU POST", heading: "Get an early sense of potential.", description: "Only have an idea? Check its planned details, or upload a draft for specific editing feedback." },
+  video: { title: "Improve a draft", eyebrow: "BEFORE YOU POST", heading: "Build your video around the goal.", description: "Choose an audience or commerce goal. Review the draft, understand the evidence, and leave with one test to run." },
+  link: { title: "Review a TikTok post", eyebrow: "AFTER YOU POST", heading: "Choose your next test from the data.", description: "Review reach and viewer response, or follow product interest through clicks, orders and earnings." },
+  benchmark: { title: "Analyze my numbers", eyebrow: "YOUR RECORDED ANALYTICS", heading: "See which step needs a closer look.", description: "Use recorded audience or Shop analytics. Product reports work without a TikTok link or an AI call." },
 };
 
 function element(tag, text, className) {
@@ -39,8 +39,8 @@ function selectTab(name, navigate = false) {
   document.title = `${page.title} · Reach Lab`;
   if (navigate) {
     if (location.hash !== `#${name}`) history.pushState(null, "", `#${name}`);
-    $("#page-title").focus({preventScroll: true});
-    window.scrollTo({top: 0, behavior: "instant"});
+    $("#page-title").focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
 }
 document.querySelectorAll("[data-tab], [data-nav]").forEach(button => button.addEventListener("click", event => {
@@ -53,11 +53,11 @@ selectTab(location.hash.slice(1));
 
 async function request(path, payload) {
   const isUpload = payload instanceof FormData;
-  const headers = isUpload ? {} : {"Content-Type": "application/json"};
+  const headers = isUpload ? {} : { "Content-Type": "application/json" };
   let response;
   try {
     const needsReviewTime = isUpload || payload?.include_gemini === true;
-    response = await fetch(path, {headers, signal: AbortSignal.timeout(needsReviewTime ? 300000 : 30000), ...(payload === undefined ? {} : {method: "POST", body: isUpload ? payload : JSON.stringify(payload)})});
+    response = await fetch(path, { headers, signal: AbortSignal.timeout(needsReviewTime ? 300000 : 30000), ...(payload === undefined ? {} : { method: "POST", body: isUpload ? payload : JSON.stringify(payload) }) });
   } catch (error) {
     throw new Error(error.name === "TimeoutError" ? "The request took too long. Please try again." : "Couldn't reach the server. Check your connection and try again.");
   }
@@ -135,7 +135,7 @@ async function runForm(event, endpoint, readInput, render) {
   const submitFocus = document.activeElement;
   button.disabled = true;
   button.setAttribute("aria-busy", "true");
-  label.textContent = {predict: "Estimating potential…", benchmark: "Comparing performance…", "commerce-report": "Analyzing product performance…", video: "Analyzing video…", "inspect-link": "Inspecting TikTok…"}[endpoint];
+  label.textContent = { predict: "Estimating potential…", benchmark: "Comparing performance…", "commerce-report": "Analyzing product performance…", video: "Analyzing video…", "inspect-link": "Inspecting TikTok…" }[endpoint];
   output.setAttribute("aria-busy", "true");
   output.classList.remove("is-updated");
   const loading = element("div", null, "loading-result");
@@ -157,8 +157,8 @@ async function runForm(event, endpoint, readInput, render) {
     // Bring a stacked result into view only when the user is still on this form.
     const focusUnchanged = document.activeElement === submitFocus || document.activeElement === document.body;
     if (!form.closest(".tab-panel").classList.contains("hidden") && matchMedia("(max-width: 980px)").matches && (focusUnchanged || output.contains(document.activeElement))) {
-      output.focus({preventScroll: true});
-      output.scrollIntoView({block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
+      output.focus({ preventScroll: true });
+      output.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
     }
   }
 }
@@ -246,7 +246,7 @@ function renderCreatorReport(report, output) {
         const sources = element("div", null, "priority-sources");
         priority.sources.forEach(source => {
           const link = element("a", source.title);
-          if (isTrustedSource(source.url)) {link.href = source.url; link.target = "_blank"; link.rel = "noopener noreferrer"; sources.append(link);}
+          if (isTrustedSource(source.url)) { link.href = source.url; link.target = "_blank"; link.rel = "noopener noreferrer"; sources.append(link); }
         });
         item.append(sources);
       }
@@ -259,8 +259,8 @@ function renderCreatorReport(report, output) {
             const preview = $("#video-preview");
             if (!preview.getAttribute("src")) return;
             preview.currentTime = priority.start_seconds;
-            preview.focus({preventScroll: true});
-            preview.scrollIntoView({block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
+            preview.focus({ preventScroll: true });
+            preview.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
           });
           item.append(seek);
         } else item.append(element("p", `Video moment: ${range}`, "priority-evidence"));
@@ -301,9 +301,9 @@ function renderCreatorReport(report, output) {
 }
 
 $("#benchmark-form").addEventListener("submit", event => runForm(event, commerceGoals.has(event.currentTarget.elements.goal.value) ? "commerce-report" : "benchmark", fields => {
-  if (commerceGoals.has(fields.get("goal"))) return {...readGoal(fields), commerce_snapshot: readCommerceSnapshot(fields), video_views: fields.get("views")?.trim() ? Number(fields.get("views")) : null};
-  const payload = {views: Number(fields.get("views")), age_days: Number(fields.get("age_days")), ...readGoal(fields), commerce_snapshot: readCommerceSnapshot(fields)};
-  ["likes", "comments", "shares", "saves"].forEach(name => {payload[name] = fields.get(name) === "" ? null : Number(fields.get(name));});
+  if (commerceGoals.has(fields.get("goal"))) return { ...readGoal(fields), commerce_snapshot: readCommerceSnapshot(fields), video_views: fields.get("views")?.trim() ? Number(fields.get("views")) : null };
+  const payload = { views: Number(fields.get("views")), age_days: Number(fields.get("age_days")), ...readGoal(fields), commerce_snapshot: readCommerceSnapshot(fields) };
+  ["likes", "comments", "shares", "saves"].forEach(name => { payload[name] = fields.get(name) === "" ? null : Number(fields.get(name)); });
   return payload;
 }, renderBenchmark));
 
@@ -312,7 +312,7 @@ function renderBenchmark(result, output) {
   const rates = Object.entries(result.engagement_rates || {}).filter(([, value]) => value != null);
   const headline = result.age_adjusted_viral == null ? "There isn't a reliable reach comparison yet." : result.age_adjusted_viral ? "Your reach stands out for this video's age." : "Your reach is below the high-reach reference.";
   const summary = result.age_adjusted_viral == null ? `${format(result.views)} views recorded. There are too few historical posts of this age for a reliable reach verdict; you can still track audience response.` : `${format(result.views)} views compared with historical posts of a similar age. Use the audience response below to choose what to test next.`;
-  renderCreatorReport({mode: "published", headline, summary, metrics: [{label: "Views so far", value: format(result.views), meaning: "A snapshot of reach, not a final outcome.", tone: "neutral"}, ...rates.slice(0, 3).map(([key, value]) => ({label: key.replace("_per_view", "").replace(/^./, letter => letter.toUpperCase()), value: `${format(value * 100, 2)}%`, meaning: "Of views resulted in this action.", tone: "neutral"}))], next_test: {change: "Keep your topic consistent and test one new opening on your next post.", watch: "Views and the action that matters most to you, at the same video age.", success_signal: "More response per view across several comparable posts."}, caution: result.interpretation}, output);
+  renderCreatorReport({ mode: "published", headline, summary, metrics: [{ label: "Views so far", value: format(result.views), meaning: "A snapshot of reach, not a final outcome.", tone: "neutral" }, ...rates.slice(0, 3).map(([key, value]) => ({ label: key.replace("_per_view", "").replace(/^./, letter => letter.toUpperCase()), value: `${format(value * 100, 2)}%`, meaning: "Of views resulted in this action.", tone: "neutral" }))], next_test: { change: "Keep your topic consistent and test one new opening on your next post.", watch: "Views and the action that matters most to you, at the same video age.", success_signal: "More response per view across several comparable posts." }, caution: result.interpretation }, output);
   const details = disclosure("Full snapshot and comparison");
   if (rates.length) details.append(table(["Audience action", "Per 100 views"], rates.map(([key, value]) => [key.replace("_per_view", "").replace(/^./, letter => letter.toUpperCase()), format(value * 100, 2)]), "Audience actions per hundred views"));
   details.append(element("p", `Historical age group: ${result.age_band}. High-reach reference: ${format(result.view_cutoff)} views, using ${format(result.reference_rows)} training posts.`, "result-meta"));
@@ -332,8 +332,8 @@ function readPublication(fields) {
 }
 
 function readSnapshot(fields) {
-  const snapshot = {views: Number(fields.get("views")), age_days: Number(fields.get("age_days"))};
-  ["likes", "comments", "shares", "saves"].forEach(name => {snapshot[name] = fields.get(name) === "" ? null : Number(fields.get(name));});
+  const snapshot = { views: Number(fields.get("views")), age_days: Number(fields.get("age_days")) };
+  ["likes", "comments", "shares", "saves"].forEach(name => { snapshot[name] = fields.get(name) === "" ? null : Number(fields.get(name)); });
   return snapshot;
 }
 
@@ -388,7 +388,7 @@ $("#link-form").addEventListener("submit", event => runForm(event, "inspect-link
   const details = disclosure("Post details and data sources");
   if (inspection.title) details.append(element("p", inspection.title, "inspected-caption"));
   if (inspection.author) details.append(element("p", `Creator: ${inspection.author}`, "result-meta"));
-  const sourceNames = {tiktok_display_api: "Connected TikTok account", tiktok_public_page: "TikTok public page", tiktok_oembed: "TikTok oEmbed (preview metadata)", unavailable: "No public details retrieved", user_supplied: "Your recorded snapshot", user_supplied_link: "Your link (live retrieval skipped)"};
+  const sourceNames = { tiktok_display_api: "Connected TikTok account", tiktok_public_page: "TikTok public page", tiktok_oembed: "TikTok oEmbed (preview metadata)", unavailable: "No public details retrieved", user_supplied: "Your recorded snapshot", user_supplied_link: "Your link (live retrieval skipped)" };
   details.append(element("p", `Metadata: ${sourceNames[inspection.source] || inspection.source}. Comparison: ${sourceNames[result.snapshot_source] || result.snapshot_source}.`, "result-meta"));
   if (Object.values(inspection.counts).some(value => value != null)) details.append(table(["Retrieved metric", "Count"], Object.entries(inspection.counts).map(([key, value]) => [key, format(value)]), "Retrieved TikTok counts"));
   if (inspection.source !== "user_supplied_link") details.append(element("p", `Retrieved ${new Date(inspection.observed_at).toLocaleString()}. Cached responses retain this observation time.`, "result-meta"));
@@ -404,7 +404,7 @@ $("#link-form").addEventListener("submit", event => runForm(event, "inspect-link
       $("#link-use-snapshot").checked = true;
       syncManualSnapshot();
       const form = $("#link-form");
-      Object.entries(inspection.counts).forEach(([key, value]) => {if (value != null && form.elements[key] && !form.elements[key].value) form.elements[key].value = value;});
+      Object.entries(inspection.counts).forEach(([key, value]) => { if (value != null && form.elements[key] && !form.elements[key].value) form.elements[key].value = value; });
       if (inspection.age_days != null && !form.elements.age_days.value) form.elements.age_days.value = inspection.age_days.toFixed(3);
       $("#link-views").focus();
     });
@@ -430,7 +430,7 @@ $("#video-file").addEventListener("change", () => {
   if (file && file.size <= uploadLimit) { previewUrl = URL.createObjectURL(file); preview.src = previewUrl; }
   else { preview.removeAttribute("src"); preview.load(); }
 });
-window.addEventListener("beforeunload", () => {if (previewUrl) URL.revokeObjectURL(previewUrl);});
+window.addEventListener("beforeunload", () => { if (previewUrl) URL.revokeObjectURL(previewUrl); });
 
 async function loadCapabilities() {
   const controls = [$("#video-gemini"), $("#link-gemini")];
@@ -482,8 +482,8 @@ $("#video-challenges").addEventListener("input", event => {
 });
 $("#example").addEventListener("click", () => {
   const form = $("#predict-form");
-  const example = {caption: "A quick recipe for busy evenings. What would you add?", duration: "30", challenges: "cooking, recipe", music_duration: "45", music_original: "original", poi_category: "Food and Drink", poi_type: ""};
-  Object.entries(example).forEach(([key, value]) => {form.elements[key].value = value;});
+  const example = { caption: "A quick recipe for busy evenings. What would you add?", duration: "30", challenges: "cooking, recipe", music_duration: "45", music_original: "original", poi_category: "Food and Drink", poi_type: "" };
+  Object.entries(example).forEach(([key, value]) => { form.elements[key].value = value; });
   updateCaptionCount();
   validateHashtags();
   updateResultState(form, $("#predict-result"));
@@ -524,29 +524,29 @@ const goalChoices = [['reach', 'Reach new viewers'], ['engagement', 'Start a con
 function readGoal(fields) {
   const goal = fields.get('goal') || 'reach';
   const commerce = commerceGoals.has(goal) ? Object.fromEntries(['market', 'language', 'product_name', 'category', 'benefit', 'buyer_objection', 'offer', 'destination'].map(key => [key, fields.get(`commerce_${key}`) || ''])) : null;
-  return {goal, audience: fields.get('audience') || '', commerce};
+  return { goal, audience: fields.get('audience') || '', commerce };
 }
 function readCommerceSnapshot(fields) {
   if (!commerceGoals.has(fields.get('goal'))) return null;
   const keys = ['product_impressions', 'product_clicks', 'orders', 'gross_revenue', 'commission_earned', 'ad_spend'];
   if (!keys.some(key => fields.get(`shop_${key}`)?.trim())) return null;
   const values = Object.fromEntries(keys.map(key => [key, fields.get(`shop_${key}`)?.trim() ? Number(fields.get(`shop_${key}`)) : null]));
-  return {...values, currency: fields.get('shop_currency') || 'PHP', attribution: fields.get('shop_attribution') || 'unknown', reporting_window: fields.get('shop_reporting_window') || ''};
+  return { ...values, currency: fields.get('shop_currency') || 'PHP', attribution: fields.get('shop_attribution') || 'unknown', reporting_window: fields.get('shop_reporting_window') || '' };
 }
-function commerceField(formId, name, label, {choices, placeholder = '', type = 'text', maxLength = 300, required = false} = {}) {
+function commerceField(formId, name, label, { choices, placeholder = '', type = 'text', maxLength = 300, required = false } = {}) {
   const field = element('div', null, 'field');
   const id = `${formId}-${name}`;
   const caption = element('label', label); caption.htmlFor = id;
   const input = element(choices ? 'select' : 'input'); input.id = id; input.name = name;
-  if (choices) choices.forEach(([value, text]) => {const option = element('option', text); option.value = value; input.append(option);});
-  else { input.type = type; input.placeholder = placeholder; input.maxLength = maxLength; if (type === 'number') {input.min = '0'; input.max = '1000000000000'; input.step = /revenue|commission|spend/.test(name) ? 'any' : '1';} }
+  if (choices) choices.forEach(([value, text]) => { const option = element('option', text); option.value = value; input.append(option); });
+  else { input.type = type; input.placeholder = placeholder; input.maxLength = maxLength; if (type === 'number') { input.min = '0'; input.max = '1000000000000'; input.step = /revenue|commission|spend/.test(name) ? 'any' : '1'; } }
   input.dataset.commerceRequired = String(required);
   field.append(caption, input);
   return field;
 }
 function installGoalBrief(formId, published = false) {
   const form = $(`#${formId}-form`), body = $('.form-body', form);
-  if (formId === 'benchmark') form.elements.views.addEventListener('input', () => {form.elements.views.dataset.userEdited = 'true';});
+  if (formId === 'benchmark') form.elements.views.addEventListener('input', () => { form.elements.views.dataset.userEdited = 'true'; });
   let goal = $('[name=goal]', form);
   if (!goal) {
     const wrapper = element('div', null, 'field');
@@ -554,28 +554,28 @@ function installGoalBrief(formId, published = false) {
     goal = element('select'); goal.id = label.htmlFor; goal.name = 'goal';
     wrapper.append(label, goal); body.prepend(wrapper);
   }
-  goal.replaceChildren(...goalChoices.map(([value, label]) => {const option = element('option', label); option.value = value; return option;}));
+  goal.replaceChildren(...goalChoices.map(([value, label]) => { const option = element('option', label); option.value = value; return option; }));
   const goalField = goal.closest('.field');
   body.prepend(goalField);
   const brief = element('fieldset', null, 'commerce-brief hidden');
   brief.append(element('legend', 'The product and buyer'));
   const marketRow = element('div', null, 'form-grid');
-  marketRow.append(commerceField(formId, 'commerce_market', 'Target market', {choices: [['PH','Philippines'],['global','Global'],['TW','Taiwan']]}), commerceField(formId, 'commerce_language', 'AI advice language', {choices: [['Taglish','Taglish'],['Filipino','Filipino'],['English','English'],['Traditional Chinese','Traditional Chinese']]}));
+  marketRow.append(commerceField(formId, 'commerce_market', 'Target market', { choices: [['PH', 'Philippines'], ['global', 'Global'], ['TW', 'Taiwan']] }), commerceField(formId, 'commerce_language', 'AI advice language', { choices: [['Taglish', 'Taglish'], ['Filipino', 'Filipino'], ['English', 'English'], ['Traditional Chinese', 'Traditional Chinese']] }));
   brief.append(marketRow,
-    commerceField(formId, 'commerce_product_name', 'Product name', {placeholder: 'e.g. Insulated lunch bag', maxLength: 160, required: true}),
-    commerceField(formId, 'commerce_benefit', 'One benefit you can demonstrate', {placeholder: 'e.g. Keeps lunch cool during a commute', required: true}),
-    commerceField(formId, 'commerce_buyer_objection', 'What might stop someone buying?', {placeholder: 'e.g. Will my food containers fit?'}));
+    commerceField(formId, 'commerce_product_name', 'Product name', { placeholder: 'e.g. Insulated lunch bag', maxLength: 160, required: true }),
+    commerceField(formId, 'commerce_benefit', 'One benefit you can demonstrate', { placeholder: 'e.g. Keeps lunch cool during a commute', required: true }),
+    commerceField(formId, 'commerce_buyer_objection', 'What might stop someone buying?', { placeholder: 'e.g. Will my food containers fit?' }));
   const extra = disclosure('Offer and shopping destination', 'optional-details');
   const extraBody = element('div', null, 'disclosure-body');
-  extraBody.append(commerceField(formId, 'commerce_category', 'Product category', {placeholder: 'e.g. Home & living', maxLength: 100}), commerceField(formId, 'commerce_offer', 'Verified offer or limitation', {placeholder: 'Price, delivery or a limitation to state accurately'}), commerceField(formId, 'commerce_destination', 'Where should the viewer go?', {choices: [['product_anchor','Attached product link'],['shop','My shop'],['website','My website'],['profile','My profile']]}));
+  extraBody.append(commerceField(formId, 'commerce_category', 'Product category', { placeholder: 'e.g. Home & living', maxLength: 100 }), commerceField(formId, 'commerce_offer', 'Verified offer or limitation', { placeholder: 'Price, delivery or a limitation to state accurately' }), commerceField(formId, 'commerce_destination', 'Where should the viewer go?', { choices: [['product_anchor', 'Attached product link'], ['shop', 'My shop'], ['website', 'My website'], ['profile', 'My profile']] }));
   extra.append(extraBody); brief.append(extra);
   if (published) {
     const counts = disclosure('Product clicks, orders and earnings', 'optional-details commerce-counts');
     counts.open = true;
     counts.append(element('p', 'Use your authorized Shop / affiliate analytics for the same post, product and reporting window. Leave unavailable values blank.', 'field-help'));
     const grid = element('div', null, 'form-grid');
-    [['product_impressions','Product impressions'], ['product_clicks','Product clicks'], ['orders','Attributed orders'], ['gross_revenue','Recorded GMV'], ['commission_earned','Actual commission'], ['ad_spend','Ad spend']].forEach(([key,label]) => grid.append(commerceField(formId, `shop_${key}`, label, {type: 'number', placeholder: 'Unknown'})));
-    counts.append(grid, commerceField(formId, 'shop_currency', 'Currency', {choices: [['PHP','PHP · Philippine peso'],['USD','USD · US dollar'],['TWD','TWD · Taiwan dollar']]}), commerceField(formId, 'shop_attribution', 'Traffic included in these counts', {choices: [['unknown','Not specified'],['organic','Organic only'],['paid','Paid only'],['mixed','Paid + organic / GMV Max']]}), commerceField(formId, 'shop_reporting_window', 'Reporting window', {placeholder: 'e.g. First 7 days; click-attributed orders', maxLength: 100}));
+    [['product_impressions', 'Product impressions'], ['product_clicks', 'Product clicks'], ['orders', 'Attributed orders'], ['gross_revenue', 'Recorded GMV'], ['commission_earned', 'Actual commission'], ['ad_spend', 'Ad spend']].forEach(([key, label]) => grid.append(commerceField(formId, `shop_${key}`, label, { type: 'number', placeholder: 'Unknown' })));
+    counts.append(grid, commerceField(formId, 'shop_currency', 'Currency', { choices: [['PHP', 'PHP · Philippine peso'], ['USD', 'USD · US dollar'], ['TWD', 'TWD · Taiwan dollar']] }), commerceField(formId, 'shop_attribution', 'Traffic included in these counts', { choices: [['unknown', 'Not specified'], ['organic', 'Organic only'], ['paid', 'Paid only'], ['mixed', 'Paid + organic / GMV Max']] }), commerceField(formId, 'shop_reporting_window', 'Reporting window', { placeholder: 'e.g. First 7 days; click-attributed orders', maxLength: 100 }));
     brief.append(counts);
   }
   goalField.after(brief);
@@ -594,7 +594,7 @@ function installGoalBrief(formId, published = false) {
       $('.card-header h2', form).textContent = commercial ? 'Your product analytics' : 'Your video snapshot';
       $('label[for=views]', form).textContent = commercial ? 'Recorded video views · optional' : 'Total views';
     }
-    hint.textContent = ({product_promotion:'Focus: product interest and a clear next step.', affiliate:'Focus: product interest, attributed orders and actual commission.', seller:'Focus: orders and economics, with reach as supporting context.'})[goal.value] || 'Choose one outcome so the review can prioritize a useful experiment.';
+    hint.textContent = ({ product_promotion: 'Focus: product interest and a clear next step.', affiliate: 'Focus: product interest, attributed orders and actual commission.', seller: 'Focus: orders and economics, with reach as supporting context.' })[goal.value] || 'Choose one outcome so the review can prioritize a useful experiment.';
     const label = $('.button-label', form);
     if (label && !$('button[type=submit]', form).disabled) label.textContent = commercial ? published ? 'Analyze my product performance' : 'Review my product video' : formId === 'video' ? 'Review my draft' : formId === 'link' ? 'Review this post' : 'Compare performance';
   };
@@ -606,38 +606,261 @@ installGoalBrief('benchmark', true);
 
 let trendItems = [];
 let trendLoading = false;
+let trendFilterType = 'all';
+
+function parseSearchVolume(volStr) {
+  if (!volStr) return 0;
+  const match = String(volStr).toUpperCase().replace(/,/g, '').match(/([\d.]+)\s*([KM]?)/);
+  if (!match) return 0;
+  const num = parseFloat(match[1]);
+  if (match[2] === 'M') return num * 1000000;
+  if (match[2] === 'K') return num * 1000;
+  return num || 0;
+}
+
+function analyzeTrendItem(item, rank, total) {
+  const volumeNum = parseSearchVolume(item.search_volume);
+
+  // High Trend (Green): High search volume or top third of ranked items
+  // Cooling / Not Trending (Red): Low volume (< 10K) or lower half of list
+  let trendTone = 'high';
+  let trendLabel = 'High Trend';
+  let trendSymbol = '▲';
+
+  if (volumeNum >= 50000 || (rank <= Math.max(3, Math.ceil(total * 0.35)) && volumeNum >= 10000)) {
+    trendTone = 'high';
+    trendLabel = 'High Trend';
+    trendSymbol = '▲';
+  } else if (volumeNum <= 5000 || rank > Math.ceil(total * 0.60) || !volumeNum) {
+    trendTone = 'cooling';
+    trendLabel = 'Cooling Trend';
+    trendSymbol = '▼';
+  } else {
+    trendTone = 'steady';
+    trendLabel = 'Steady';
+    trendSymbol = '●';
+  }
+
+  // Potential Content Gap identification
+  const title = (item.title || '').trim();
+  const titleLower = title.toLowerCase();
+  let gapClass = 'gap-high';
+  let gapTier = 'High Opportunity';
+  let gapType = 'First-Mover Gap';
+  let gapAngle = 'Instant Context & Hook';
+  let gapDetail = 'High search velocity with low saturation. Hook viewers in first 3s with a direct answer before competition surges.';
+
+  if (trendTone === 'high') {
+    gapClass = 'gap-high';
+    gapTier = 'High Opportunity';
+    gapType = 'First-Mover Gap';
+    gapAngle = 'Explainer & Direct Hook';
+    gapDetail = 'Rapid search surge with high viewer curiosity. Deliver a clear 3-second hook answering "What happened?"';
+  } else if (titleLower.includes('how') || titleLower.includes('recipe') || titleLower.includes('tips') || titleLower.includes('guide') || titleLower.includes('routine')) {
+    gapClass = 'gap-high';
+    gapTier = 'Tutorial Gap';
+    gapType = 'Actionable How-To';
+    gapAngle = 'Step-by-Step Demonstration';
+    gapDetail = 'Strong search intent for concrete execution. Audiences seek practical demonstration rather than high-level commentary.';
+  } else if (titleLower.includes('vs') || titleLower.includes('versus') || titleLower.includes('review') || titleLower.includes('price') || titleLower.includes('worth') || titleLower.includes('buy')) {
+    gapClass = 'gap-high';
+    gapTier = 'Comparison Gap';
+    gapType = 'Decision Support';
+    gapAngle = 'Side-by-Side Verdict';
+    gapDetail = 'Viewers are deciding or comparing options. Provide an honest breakdown of pros, cons, and a definitive verdict.';
+  } else if (trendTone === 'cooling') {
+    gapClass = 'gap-niche';
+    gapTier = 'Niche Angle';
+    gapType = 'Contrarian Take';
+    gapAngle = 'Unexplored Perspective';
+    gapDetail = 'Mainstream interest has cooled. Attract remaining dedicated viewers with a fresh, counter-intuitive angle.';
+  } else {
+    gapClass = 'gap-moderate';
+    gapTier = 'Moderate Gap';
+    gapType = 'Local Relatable Angle';
+    gapAngle = 'Philippine Cultural Context';
+    gapDetail = 'Connect the topic to everyday Philippine life, community experiences, or relatable personal reactions.';
+  }
+
+  return {
+    ...item,
+    rank,
+    volumeNum,
+    trendTone,
+    trendLabel,
+    trendSymbol,
+    gapClass,
+    gapTier,
+    gapType,
+    gapAngle,
+    gapDetail
+  };
+}
+
 function renderTrends() {
   const target = $("#trend-list");
-  const filter = $("#trend-filter").value.trim().toLocaleLowerCase();
+  if (!target) return;
+  const filter = ($("#trend-filter")?.value || "").trim().toLocaleLowerCase();
   target.replaceChildren();
-  const matches = trendItems.filter(item => item.title.toLocaleLowerCase().includes(filter));
-  if (!matches.length) target.append(element('p', trendItems.length ? 'No matching topics. Try another search.' : 'No live topics available yet. The server will retry automatically.', 'notice'));
-  matches.forEach(item => {
-    const card = element('article', null, 'card trend-card');
-    const date = item.published_at ? new Date(item.published_at).toLocaleString() : 'Start time unavailable';
-    card.append(element('p', 'GOOGLE SEARCH ? PH', 'eyebrow'), element('h2', item.title), element('p', `${item.search_volume || 'Volume unavailable'} searches ? started ${date}`, 'result-meta'));
-    const link = element('a', 'Explore on Google Trends', 'text-link');
-    const url = new URL(item.url);
-    if (url.protocol === 'https:' && url.hostname === 'trends.google.com') { link.href = url.href; link.target = '_blank'; link.rel = 'noopener noreferrer'; card.append(link); }
-    const use = element('button', 'Use as a draft topic', 'trend-use'); use.type = 'button';
-    use.addEventListener('click', () => {const caption = $('#video-form').elements.caption; caption.value = caption.value ? `${caption.value}\nTopic to explore: ${item.title}` : item.title; selectTab('video', true); caption.focus();});
-    card.append(use); target.append(card);
+
+  // Sort topics by search volume descending, then preserve original feed order
+  const sorted = [...trendItems].sort((a, b) => {
+    const volA = parseSearchVolume(a.search_volume);
+    const volB = parseSearchVolume(b.search_volume);
+    return volB - volA;
   });
+
+  const total = sorted.length;
+  const analyzedList = sorted.map((item, idx) => analyzeTrendItem(item, idx + 1, total));
+
+  // Update KPI counters
+  const highCount = analyzedList.filter(item => item.trendTone === 'high').length;
+  const coolingCount = analyzedList.filter(item => item.trendTone === 'cooling').length;
+  const gapCount = analyzedList.filter(item => item.gapClass === 'gap-high').length;
+
+  const kpiTotal = $("#kpi-total-topics");
+  if (kpiTotal) kpiTotal.textContent = String(total);
+  const kpiHigh = $("#kpi-high-trends");
+  if (kpiHigh) kpiHigh.textContent = String(highCount);
+  const kpiCooling = $("#kpi-cooling-trends");
+  if (kpiCooling) kpiCooling.textContent = String(coolingCount);
+  const kpiGap = $("#kpi-gap-topics");
+  if (kpiGap) kpiGap.textContent = String(gapCount);
+
+  // Apply search query and status filters
+  const matches = analyzedList.filter(item => {
+    const textMatch = !filter || item.title.toLocaleLowerCase().includes(filter);
+    if (!textMatch) return false;
+    if (trendFilterType === 'high') return item.trendTone === 'high';
+    if (trendFilterType === 'cooling') return item.trendTone === 'cooling';
+    if (trendFilterType === 'gap') return item.gapClass === 'gap-high';
+    return true;
+  });
+
+  if (!matches.length) {
+    target.append(element('p', trendItems.length ? 'No matching topics for this filter. Try another search or filter button.' : 'No live topics available yet. The server will retry automatically.', 'notice'));
+    return;
+  }
+
+  // Build analytical table conforming to accessible, responsive table standards
+  const tableWrapper = element('div', null, 'trend-table-wrapper');
+  tableWrapper.tabIndex = 0;
+  tableWrapper.setAttribute('role', 'region');
+  tableWrapper.setAttribute('aria-label', 'Ranked trending topics and content gap analysis');
+
+  const tbl = element('table', null, 'trend-table');
+  const thead = element('thead');
+  const hRow = element('tr');
+  ['Rank', 'Topic & Search Signal', 'Trend Status', 'Potential Content Gap', 'Action'].forEach(col => {
+    const th = element('th', col);
+    th.scope = 'col';
+    hRow.append(th);
+  });
+  thead.append(hRow);
+  tbl.append(thead);
+
+  const tbody = element('tbody');
+  matches.forEach(item => {
+    const row = element('tr');
+
+    // 1. Rank Column
+    const rankTd = element('td');
+    const rankBadge = element('span', `#${item.rank}`, `trend-rank${item.rank <= 3 ? ` rank-${item.rank}` : ''}`);
+    rankTd.append(rankBadge);
+
+    // 2. Topic & Details Column
+    const topicTd = element('td');
+    const topicCell = element('div', null, 'trend-topic-cell');
+    const titleLink = element('a', item.title, 'trend-topic-title');
+    try {
+      const url = new URL(item.url);
+      if (url.protocol === 'https:' && url.hostname === 'trends.google.com') {
+        titleLink.href = url.href;
+        titleLink.target = '_blank';
+        titleLink.rel = 'noopener noreferrer';
+        titleLink.title = 'Explore on Google Trends';
+      }
+    } catch { /* keep default */ }
+
+    const dateStr = item.published_at ? new Date(item.published_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Recent';
+    const metaSpan = element('div', null, 'trend-topic-meta');
+    metaSpan.append(element('span', 'Google Search · PH'), element('span', `Started ${dateStr}`));
+
+    topicCell.append(titleLink, metaSpan);
+    topicTd.append(topicCell);
+
+    // 3. Trend Status & Volume Column
+    const statusTd = element('td');
+    const badge = element('span', `${item.trendSymbol} ${item.trendLabel}`, `trend-badge trend-badge-${item.trendTone}`);
+    const volText = element('span', `${item.search_volume || 'Low'} searches`, 'trend-volume');
+    statusTd.append(badge, volText);
+
+    // 4. Potential Content Gap Column
+    const gapTd = element('td', null, 'trend-gap-cell');
+    const gapPill = element('span', `${item.gapTier}: ${item.gapType}`, `trend-gap-pill ${item.gapClass}`);
+    const gapDesc = element('p', item.gapDetail, 'trend-gap-text');
+    const gapAngle = element('span', `Recommended Angle: ${item.gapAngle}`, 'trend-gap-angle');
+    gapTd.append(gapPill, gapDesc, gapAngle);
+
+    // 5. Action Column
+    const actionTd = element('td');
+    const useBtn = element('button', 'Use as draft topic', 'trend-action-btn');
+    useBtn.type = 'button';
+    useBtn.addEventListener('click', () => {
+      const captionField = $('#video-form')?.elements?.caption;
+      if (captionField) {
+        const draftGuide = `Topic: ${item.title}\nContent Gap Strategy (${item.gapType}): ${item.gapAngle} — ${item.gapDetail}`;
+        captionField.value = captionField.value ? `${captionField.value}\n\n${draftGuide}` : draftGuide;
+        selectTab('video', true);
+        captionField.focus();
+      }
+    });
+    actionTd.append(useBtn);
+
+    row.append(rankTd, topicTd, statusTd, gapTd, actionTd);
+    tbody.append(row);
+  });
+
+  tbl.append(tbody);
+  tableWrapper.append(tbl);
+  target.append(tableWrapper);
 }
+
 async function loadTrends() {
   if (trendLoading || document.hidden) return;
-  trendLoading = true; $('#trends-refresh').disabled = true;
+  trendLoading = true;
+  const refreshBtn = $('#trends-refresh');
+  if (refreshBtn) refreshBtn.disabled = true;
   try {
     const data = await request('/api/trends');
     trendItems = data.topics || [];
     const fetched = data.fetched_at ? new Date(data.fetched_at).toLocaleString() : 'not yet fetched';
-    $('#trends-status').textContent = `${data.status === 'fresh' ? 'Live feed' : data.status === 'stale' ? 'Saved feed ? refresh failed' : 'Feed unavailable'} ? last successful fetch: ${fetched}. ${data.message || 'Next server update within ten minutes.'}`;
+    const statusNode = $('#trends-status');
+    if (statusNode) {
+      statusNode.textContent = `${data.status === 'fresh' ? 'Live feed' : data.status === 'stale' ? 'Saved feed · refresh failed' : 'Feed unavailable'} · last successful fetch: ${fetched}. ${data.message || 'Next server update within ten minutes.'}`;
+    }
     renderTrends();
-  } catch (error) { $('#trends-status').textContent = error.message; }
-  finally { trendLoading = false; $('#trends-refresh').disabled = false; }
+  } catch (error) {
+    const statusNode = $('#trends-status');
+    if (statusNode) statusNode.textContent = error.message;
+  } finally {
+    trendLoading = false;
+    if (refreshBtn) refreshBtn.disabled = false;
+  }
 }
-$('#trend-filter').addEventListener('input', renderTrends);
-$('#trends-refresh').addEventListener('click', loadTrends);
+
+$('#trend-filter')?.addEventListener('input', renderTrends);
+$('#trends-refresh')?.addEventListener('click', loadTrends);
+
+document.querySelectorAll('[data-trend-filter]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-trend-filter]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    trendFilterType = btn.dataset.trendFilter || 'all';
+    renderTrends();
+  });
+});
+
 document.addEventListener('visibilitychange', () => { if (!document.hidden) loadTrends(); });
 loadTrends();
 setInterval(loadTrends, 60000);

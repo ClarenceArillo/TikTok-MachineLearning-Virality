@@ -115,16 +115,29 @@
       <section id="tab-trends" class="tab-panel hidden" aria-label="Trending topics">
         <div class="card trends-toolbar">
           <div>
-            <p class="eyebrow">PHILIPPINES ? GOOGLE SEARCH</p>
-            <h2>Find a topic that fits your audience.</h2>
-            <p id="trends-status" role="status">Loading the latest available feed?</p>
+            <p class="eyebrow">PHILIPPINES · GOOGLE SEARCH ANALYTICS</p>
+            <h2>Ranked trending topics &amp; content gaps.</h2>
+            <p id="trends-status" role="status">Loading the latest available feed…</p>
           </div><label for="trend-filter">Filter topics<input type="search" id="trend-filter"
               placeholder="Try a product, sport or topic"></label><button type="button" id="trends-refresh"
             class="submit-button">Check for updates</button>
+          <div class="trend-filters-row" role="group" aria-label="Filter trends by status">
+            <button type="button" class="trend-filter-btn active" data-trend-filter="all">All Topics</button>
+            <button type="button" class="trend-filter-btn trend-btn-high" data-trend-filter="high">▲ High Trend (Surging)</button>
+            <button type="button" class="trend-filter-btn trend-btn-cooling" data-trend-filter="cooling">▼ Decreasing / Low</button>
+            <button type="button" class="trend-filter-btn trend-btn-gap" data-trend-filter="gap">★ High Content Gaps</button>
+          </div>
         </div>
-        <p class="field-help">Updates automatically every ten minutes while the server runs. Search interest is a
-          starting point for an idea; it does not measure TikTok popularity or sales potential.</p>
-        <div id="trend-list" class="trend-grid" aria-live="polite"></div>
+
+        <div id="trend-kpi-summary" class="trend-kpi-grid" aria-label="Trend analytics summary">
+          <div class="card trend-kpi-card"><span class="trend-kpi-label">Monitored Topics</span><strong id="kpi-total-topics" class="trend-kpi-value">—</strong><span class="trend-kpi-sub">Philippine Google Search</span></div>
+          <div class="card trend-kpi-card trend-kpi-high"><span class="trend-kpi-label">High Trend</span><strong id="kpi-high-trends" class="trend-kpi-value">—</strong><span class="trend-kpi-sub">Surging momentum (Green)</span></div>
+          <div class="card trend-kpi-card trend-kpi-cooling"><span class="trend-kpi-label">Decreasing Trend</span><strong id="kpi-cooling-trends" class="trend-kpi-value">—</strong><span class="trend-kpi-sub">Cooling / low volume (Red)</span></div>
+          <div class="card trend-kpi-card trend-kpi-gap"><span class="trend-kpi-label">High Content Gaps</span><strong id="kpi-gap-topics" class="trend-kpi-value">—</strong><span class="trend-kpi-sub">Untapped creator angles</span></div>
+        </div>
+
+        <p class="field-help">Updates automatically every ten minutes while the server runs. Search interest indicates rising or cooling search demand; analyze potential content gaps before producing video drafts.</p>
+        <div id="trend-list" class="trend-list-container" aria-live="polite"></div>
         <div class="card trends-resource">
           <h2>Explore TikTok styles and sounds</h2>
           <p>Use Creative Center to check current hashtags, creative examples and music rights for your market.
