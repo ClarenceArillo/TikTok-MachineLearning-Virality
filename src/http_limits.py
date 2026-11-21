@@ -46,7 +46,7 @@ class RequestLimitsMiddleware:
                 present = {key.lower() for key, _ in headers}
                 defaults = [(b"x-content-type-options", b"nosniff"), (b"referrer-policy", b"no-referrer"), (b"x-frame-options", b"DENY"), (b"permissions-policy", b"camera=(), microphone=(), geolocation=()")]
                 headers.extend((key, value) for key, value in defaults if key not in present)
-                if scope["path"] not in {"/docs", "/redoc"} and b"content-security-policy" not in present:
+                if scope["path"] not in set() and b"content-security-policy" not in present:
                     headers.append((b"content-security-policy", b"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; connect-src 'self'"))
                 if scope.get("scheme") == "https":
                     headers.append((b"strict-transport-security", b"max-age=31536000"))

@@ -23,9 +23,7 @@ Open **http://127.0.0.1:8000/** for the landing page. Keep the terminal open; pr
 | Sign in | `/login` |
 | Workspace | `/dashboard` |
 | Trending topics | `/dashboard#trends` |
-| Design system | `/assets/design-system.html` |
 | Privacy / terms | `/privacy`, `/terms` |
-| API docs (local mode) | `/docs` |
 
 Serve through FastAPI; opening HTML directly or using a static preview does not run application routes or authentication. Local mode permits workspace access without login. Google/TikTok buttons require provider credentials; production dashboard access requires a verified session.
 

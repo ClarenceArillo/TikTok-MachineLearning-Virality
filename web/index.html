@@ -34,12 +34,8 @@
       <button type="button" class="nav-button" data-tab="predict" aria-controls="tab-predict"><svg class="icon" aria-hidden="true"><use href="#icon-estimate"/></svg><span>Quick estimate</span></button>
       <button type="button" class="nav-button" data-tab="benchmark" aria-controls="tab-benchmark"><svg class="icon" aria-hidden="true"><use href="#icon-chart"/></svg><span>Analyze my numbers</span></button>
       <button type="button" class="nav-button" data-tab="trends" aria-controls="tab-trends"><svg class="icon" aria-hidden="true"><use href="#icon-chart"/></svg><span>Trending topics</span></button>
-      <button type="button" class="nav-button" data-tab="evidence" aria-controls="tab-evidence"><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg><span>Research &amp; sources</span></button>
     </nav></div>
-    <div class="sidebar-bottom"><a class="api-link" href="/">Home</a><a id="workspace-login" class="api-link" href="/login">Sign in</a>
-      <div class="research-note"><span class="research-label">A LITTLE CONTEXT</span><p>Better perspective.<br>Not a promise of virality.</p><a href="#evidence" data-nav="evidence">Know the model<svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a></div>
-      <details class="connection hidden"><summary><svg class="icon" aria-hidden="true"><use href="#icon-settings"/></svg>Connection settings<svg class="icon chevron" aria-hidden="true"><use href="#icon-chevron"/></svg></summary><div class="connection-body"><label for="api-key">Server access key <span class="optional">local development or private API client</span></label><input id="api-key" type="password" autocomplete="off" placeholder="Your server access key" aria-describedby="key-help"><p id="key-help">Used only for local/private API access, kept in page memory. Account sign-in is used in production. Set Gemini credentials only on the server.</p></div></details>
-      <a class="api-link" href="/docs" target="_blank" rel="noopener">API documentation<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a>
+    <div class="sidebar-bottom"><a class="workspace-link" href="/">Home</a><a id="workspace-login" class="workspace-link" href="/login">Sign in</a>
       <div id="account-panel" class="account-panel hidden"><p><span class="account-provider-label">SIGNED IN WITH</span><strong id="account-provider">Account</strong></p><form action="/auth/logout" method="post"><button class="sign-out-button" type="submit"><svg class="icon" aria-hidden="true"><use href="#icon-signout"/></svg>Sign out</button></form></div>
     </div>
   </aside>
@@ -76,7 +72,7 @@
           </form>
           <aside class="results-column" aria-label="Your estimate">
             <div id="predict-result" class="card result-card" aria-live="polite" aria-atomic="true" tabindex="-1"><div class="result-heading"><span class="eyebrow">YOUR ESTIMATE</span><span class="result-state">Awaiting details</span></div><div class="empty-result"><svg class="icon result-icon" aria-hidden="true"><use href="#icon-estimate"/></svg><h2>A little data.<br>A clearer picture.</h2><p>Add your video details to see how its metadata compares with historical high-reach posts.</p></div><div class="result-footnote"><svg class="icon" aria-hidden="true"><use href="#icon-info"/></svg><span>A probability estimate, not a view forecast.</span></div></div>
-            <div class="method-note"><h3>What you're measuring</h3><p>The chance of reaching the historical top 5% of views for a video's age.</p><p class="method-limits">Metadata only. The model doesn't watch your video or know your audience size.</p><a href="#evidence" data-nav="evidence">Explore the model evidence<svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a></div>
+            <div class="method-note"><h3>What you're measuring</h3><p>The chance of reaching the historical top 5% of views for a video's age.</p><p class="method-limits">Metadata only. The model doesn't watch your video or know your audience size.</p></div>
           </aside>
         </div>
       </section>
@@ -95,7 +91,7 @@
             </div>
             <div class="form-actions"><button class="primary" type="submit"><span class="button-label">Review my draft</span><svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></button><p class="privacy-note">The temporary upload is deleted after analysis. Gemini file deletion is attempted after review.</p></div>
           </form>
-          <aside class="results-column" aria-label="Uploaded video analysis"><div id="video-result" class="card result-card" aria-live="polite" aria-atomic="true" tabindex="-1"><div class="result-heading"><span class="eyebrow">YOUR DRAFT REVIEW</span><span class="result-state">Awaiting video</span></div><div class="empty-result"><svg class="icon result-icon" aria-hidden="true"><use href="#icon-file"/></svg><h2>A focused review.<br>A measurable next test.</h2><p>Choose a goal first. Commerce reviews focus on the product, its proof and the next shopping step. Include AI for direct observations of the uploaded video.</p></div></div><div class="method-note"><h3>Advice you can act on</h3><p>Measured checks and a historical model provide context. Gemini can watch the draft and suggest edits; future views remain uncertain.</p><a href="#evidence" data-nav="evidence">How the estimates work<svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a></div></aside>
+          <aside class="results-column" aria-label="Uploaded video analysis"><div id="video-result" class="card result-card" aria-live="polite" aria-atomic="true" tabindex="-1"><div class="result-heading"><span class="eyebrow">YOUR DRAFT REVIEW</span><span class="result-state">Awaiting video</span></div><div class="empty-result"><svg class="icon result-icon" aria-hidden="true"><use href="#icon-file"/></svg><h2>A focused review.<br>A measurable next test.</h2><p>Choose a goal first. Commerce reviews focus on the product, its proof and the next shopping step. Include AI for direct observations of the uploaded video.</p></div></div><div class="method-note"><h3>Advice you can act on</h3><p>Measured checks and a historical model provide context. Gemini can watch the draft and suggest edits; future views remain uncertain.</p></div></aside>
         </div>
       </section>
       <section id="tab-link" class="tab-panel hidden" aria-label="Inspect a TikTok video link">
@@ -129,8 +125,7 @@
           <aside class="results-column" aria-label="Your performance comparison"><div id="benchmark-result" class="card result-card" aria-live="polite" aria-atomic="true" tabindex="-1"><div class="result-heading"><span class="eyebrow">YOUR COMPARISON</span><span class="result-state">Awaiting snapshot</span></div><div class="empty-result"><svg class="icon result-icon" aria-hidden="true"><use href="#icon-chart"/></svg><h2>Give your views<br>some context.</h2><p>See whether your video reached the top 5% of views in its historical age group.</p></div><div class="result-footnote"><svg class="icon" aria-hidden="true"><use href="#icon-info"/></svg><span>Unsupported age groups return no verdict.</span></div></div></aside>
         </div>
       </section>
-      <section id="tab-evidence" class="tab-panel hidden" aria-label="Model evidence"><div id="evidence-content" class="card evidence-card" aria-live="polite"><p>Loading model evidence…</p></div></section>
-      <footer><span>Reach Lab <span class="footer-divider" aria-hidden="true">/</span> Historical data. Honest limits.</span><a href="#evidence" data-nav="evidence">Research &amp; sources<svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a></footer>
+      <footer><span>Reach Lab <span class="footer-divider" aria-hidden="true">/</span> Historical data. Honest limits.</span></footer>
     </div>
   </main>
 </body>

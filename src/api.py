@@ -5,6 +5,7 @@ import logging
 import os
 import secrets
 import hashlib
+import ipaddress
 from html import escape as html_escape
 import sqlite3
 import json
@@ -55,9 +56,18 @@ def authorize(request: Request, x_api_key: str | None = Header(default=None)):
     if identity is not None:
         request.state.principal = "user:" + identity["user_id"]
         return
-    if expected or request.app.state.identity_settings.auth_required:
+    client_host = request.client.host if request.client else ""
+    local_preview = request.app.state.identity_settings.app_env == "local" and _is_loopback(client_host)
+    if not local_preview and (expected or request.app.state.identity_settings.auth_required):
         raise HTTPException(status_code=401, detail="Sign in or provide an authorized API key")
     request.state.principal = "local"
+
+
+def _is_loopback(host):
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
 
 
 def review_principal(principal):
@@ -78,7 +88,7 @@ def require_model(request: Request):
 class PublicAssets(StaticFiles):
     """Serve browser assets only; do not expose auth-gated HTML through /assets."""
 
-    allowed = frozenset({"app.js", "style.css", "favicon.svg", "design-system.html"})
+    allowed = frozenset({"app.js", "style.css", "favicon.svg"})
 
     async def get_response(self, path, scope):
         if path not in self.allowed:
@@ -136,7 +146,7 @@ def create_app(model_path=None, *, media_settings=None, http_transport=None, gem
                         with suppress(asyncio.CancelledError):
                             await task
 
-    application = FastAPI(title="TikTok Reach Lab", version="1.4.0", lifespan=lifespan, docs_url=None if security.app_env == "production" else "/docs", redoc_url=None if security.app_env == "production" else "/redoc", openapi_url=None if security.app_env == "production" else "/openapi.json")
+    application = FastAPI(title="TikTok Reach Lab", version="1.4.0", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     application.add_middleware(RequestLimitsMiddleware, upload_bytes=settings.max_upload_bytes, security=security, store=store, identity_store=identity_store, session_cookie_name=identity_config.session_cookie_name)
     application.add_middleware(TrustedHostMiddleware, allowed_hosts=list(security.allowed_hosts), www_redirect=False)
     application.mount("/assets", PublicAssets(directory=ROOT / "web"), name="assets")

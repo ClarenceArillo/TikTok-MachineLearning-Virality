@@ -6,7 +6,6 @@ const pages = {
   video: {title: "Improve a draft", eyebrow: "BEFORE YOU POST", heading: "Build your video around the goal.", description: "Choose an audience or commerce goal. Review the draft, understand the evidence, and leave with one test to run."},
   link: {title: "Review a TikTok post", eyebrow: "AFTER YOU POST", heading: "Choose your next test from the data.", description: "Review reach and viewer response, or follow product interest through clicks, orders and earnings."},
   benchmark: {title: "Analyze my numbers", eyebrow: "YOUR RECORDED ANALYTICS", heading: "See which step needs a closer look.", description: "Use recorded audience or Shop analytics. Product reports work without a TikTok link or an AI call."},
-  evidence: {title: "Research & sources", eyebrow: "BEHIND THE ADVICE", heading: "See what the advice is based on.", description: "Reviewed strategies, dataset assessments and the measured limits of the prediction model."},
 };
 
 function element(tag, text, className) {
@@ -55,8 +54,6 @@ selectTab(location.hash.slice(1));
 async function request(path, payload) {
   const isUpload = payload instanceof FormData;
   const headers = isUpload ? {} : {"Content-Type": "application/json"};
-  const key = $("#api-key").value;
-  if (key) headers["X-API-Key"] = key;
   let response;
   try {
     const needsReviewTime = isUpload || payload?.include_gemini === true;
@@ -116,12 +113,11 @@ function updateResultState(form, output) {
 }
 function showError(error, output, form) {
   const content = element("div", null, "error-result");
-  content.append(icon("info", "result-icon"), element("h2", error.status === 401 ? "An API key is needed." : "Unable to calculate."), element("p", error.message, "error-message"));
-  const retry = element("button", error.status === 401 ? "Open connection settings" : "Try again", "secondary-button");
+  content.append(icon("info", "result-icon"), element("h2", "Unable to calculate."), element("p", error.message, "error-message"));
+  const retry = element("button", "Try again", "secondary-button");
   retry.type = "button";
   retry.addEventListener("click", () => {
-    if (error.status === 401) { $(".connection").open = true; $("#api-key").focus(); }
-    else form.requestSubmit();
+    form.requestSubmit();
   });
   content.append(retry);
   output.replaceChildren(resultHeading("RESULT UNAVAILABLE", "Needs attention"), content);
@@ -288,13 +284,12 @@ function renderCreatorReport(report, output) {
     output.append(experiment);
   }
   if (report.caution) output.append(footnote(report.caution));
-  if (report.strategy_basis) output.append(strategyDetails(report.strategy_basis));
   const aiStatuses = {
     complete: "Includes Gemini advice. Suggested changes are ideas to test.",
     not_requested: `Based on analytics. Include Gemini for ${isDraft ? "feedback on the content itself" : "an interpretation of the available performance data"}.`,
     not_configured: "AI advice is not configured. This report uses the available analytics.",
     needs_snapshot: "Add your recorded counts to get a performance review. No AI request was made.",
-    auth_required: "Add your server access key in Connection settings to include AI advice.",
+    auth_required: "Please sign in again to continue with this request.",
     pending: "An AI review is already in progress. Your standard analytics are ready.",
     busy: "AI review is busy. Your standard analytics are ready.",
     budget_exhausted: "Today's AI review limit has been reached. Your standard analytics are ready.",
@@ -442,13 +437,11 @@ async function loadCapabilities() {
   const statuses = [$("#gemini-status"), $("#link-gemini-status")];
   try {
     const capabilities = await request("/api/capabilities");
-    $(".api-link").classList.toggle("hidden", capabilities.api_docs_enabled === false);
-    $(".connection").classList.toggle("hidden", capabilities.auth_required === true);
     uploadLimit = capabilities.max_upload_bytes;
     // This is an explicit consent control. Keep it operable even when the provider
     // is unavailable; capability messaging explains that no provider call can run.
     controls.forEach(control => { control.disabled = false; });
-    const status = !capabilities.gemini_configured ? "AI advice is optional. Configure GEMINI_API_KEY and GEMINI_MODEL in the server .env to enable it." : !capabilities.gemini_auth_configured ? "Protect your AI quota: set VIRALITY_API_KEY on the server, then enter it in Connection settings." : `AI advice available · up to ${capabilities.gemini_daily_call_limit} new requests per UTC day. Saved results are reused.`;
+    const status = !capabilities.gemini_configured || !capabilities.gemini_auth_configured ? "AI advice is currently unavailable. Your standard analysis still works." : "AI advice is available when you choose it. Saved results may be reused.";
     statuses.forEach(node => { node.textContent = status; });
   } catch {
     statuses.forEach(node => { node.textContent = "AI availability could not be checked. You can still run the standard analysis."; });
@@ -470,41 +463,6 @@ async function loadAccount() {
   }
 }
 loadAccount();
-
-function showEvidence(data) {
-  const container = $("#evidence-content");
-  const header = element("div", null, "evidence-header");
-  const title = element("div");
-  title.append(element("span", "SELECTED MODEL", "eyebrow"), element("h2", data.selected_model.replaceAll("_", " ")));
-  const run = element("p", "Model run", "evidence-run");
-  run.append(element("span", data.run_id));
-  header.append(title, run);
-  container.replaceChildren(header, element("p", `Training outcomes were available before ${data.config.validation_start.slice(0, 10)}. Calibration and model selection used labels available before ${data.config.test_start.slice(0, 10)}; the test set contains later posts.`, "evidence-copy"));
-  const grid = element("div", null, "metric-grid");
-  [[data.test_metrics.average_precision, "Test average precision"], [data.test_metrics.brier, "Brier score · lower is better"], [data.test_metrics.prevalence, "Positive prevalence on test"]].forEach(([value, title]) => {
-    const item = element("div", null, "metric"); item.append(element("strong", format(value, 3)), element("span", title)); grid.append(item);
-  });
-  container.append(grid);
-  const section = (title, ...children) => { const node = element("section", null, "evidence-section"); node.append(element("h3", title), ...children); container.append(node); };
-  section("Split coverage", table(["Split", "Eligible posts", "Labeled posts", "Coverage"], data.coverage.map(row => [row.split, format(row.eligible_rows), format(row.labeled_rows), `${format(row.coverage * 100, 1)}%`]), "Split coverage"));
-  section("Model selection", element("p", "Compared on held-out validation rows.", "evidence-copy"), table(["Candidate", "Average precision", "Brier"], data.comparison.map(row => [row.model.replaceAll("_", " "), format(row.average_precision, 3), format(row.brier, 3)]), "Model selection"));
-  section("Historical view cutoffs", table(["Video age", "Training posts", "Top-5% view cutoff"], data.cohorts.map(row => [row.age_band, format(row.sample_size), row.supported ? format(row.view_cutoff) : "Unsupported"]), "Training cohort cutoffs"));
-  const list = element("ul", null, "evidence-copy");
-  data.limitations.forEach(text => list.append(element("li", text)));
-  section("What these results cannot establish", list);
-  const sources = element("section", null, "evidence-section");
-  sources.append(element("h3", "Commerce strategies and data"), element("p", "Advice follows a dated source library. A conversion model needs product exposures and sales labels; the reach classifier cannot supply them.", "evidence-copy"));
-  container.append(sources);
-  Promise.all([request("/api/strategies?goal=seller&market=PH"), request("/api/commerce-data")]).then(([pack, registry]) => {
-    sources.append(strategyDetails(pack));
-    registry.datasets.forEach(dataset => {
-      const item = element("div", null, "dataset-reference");
-      const link = element("a", dataset.name);
-      try {const url = new URL(dataset.url); if (url.protocol === "https:" && ["github.com", "seller-ph.tiktok.com"].includes(url.hostname)) {link.href = url.href; link.target = "_blank"; link.rel = "noopener noreferrer";}} catch { /* Keep an invalid source as text. */ }
-      item.append(link, element("p", dataset.fit, "evidence-copy"), element("p", dataset.limitation, "field-help"), element("p", `${dataset.status}. ${dataset.license}`, "result-meta")); sources.append(item);
-    });
-  }).catch(() => sources.append(element("p", "Research references could not be loaded. Retry the model connection.", "field-help")));
-}
 
 const dateInput = $("[name=scheduled_at]");
 const localNow = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
@@ -544,7 +502,6 @@ async function loadModel() {
   $("#status").removeAttribute("data-state");
   try {
     const metadata = await request("/api/model");
-    showEvidence(metadata);
     $("#status-text").textContent = "Model ready";
     $("#status").dataset.state = "ready";
     $("#service-error").classList.add("hidden");
@@ -557,7 +514,6 @@ async function loadModel() {
     retry.addEventListener("click", loadModel);
     notice.replaceChildren(element("p", error.message), retry);
     notice.classList.remove("hidden");
-    $("#evidence-content").replaceChildren(element("h2", "Evidence unavailable"), element("p", "Reconnect to the model to load its saved results.", "evidence-copy"));
   }
 }
 loadModel();
@@ -643,20 +599,6 @@ function installGoalBrief(formId, published = false) {
     if (label && !$('button[type=submit]', form).disabled) label.textContent = commercial ? published ? 'Analyze my product performance' : 'Review my product video' : formId === 'video' ? 'Review my draft' : formId === 'link' ? 'Review this post' : 'Compare performance';
   };
   goal.addEventListener('change', sync); sync();
-}
-function isTrustedSource(value) {
-  try {const url = new URL(value); return url.protocol === 'https:' && ['ads.tiktok.com','newsroom.tiktok.com','support.tiktok.com','seller-ph.tiktok.com','trends.google.com'].includes(url.hostname);} catch {return false;}
-}
-function strategyDetails(pack) {
-  const details = disclosure('Strategies and research sources');
-  details.append(element('p', `Reviewed ${pack.reviewed_on} · review due ${pack.review_due}. ${pack.freshness === 'review_due' ? 'Research needs a refresh; dated trend rules are excluded.' : 'Curated creative guidance. Live search topics are available in Trending topics.'}`, 'result-meta'));
-  details.append(element('p', 'Platform guidance and forecasts suggest experiments. They do not establish a conversion lift for this creator.', 'field-help'));
-  const list = element('ul', null, 'strategy-list');
-  pack.strategies.forEach(rule => {const item = element('li'); item.append(element('strong', rule.title), element('p', rule.rule)); list.append(item);});
-  details.append(list);
-  const sources = element('div', null, 'priority-sources');
-  pack.sources.forEach(source => {if (isTrustedSource(source.url)) {const link = element('a', `${source.title} · ${source.evidence_type.replaceAll('_',' ')}`); link.href = source.url; link.target = '_blank'; link.rel = 'noopener noreferrer'; sources.append(link);}});
-  details.append(sources); return details;
 }
 installGoalBrief('video');
 installGoalBrief('link', true);
