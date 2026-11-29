@@ -59,6 +59,13 @@ def main():
             payload = json.loads((ROOT / "examples" / f"{example}.json").read_text())
             response = client.post(f"/api/{endpoint}", json=payload)
             response.raise_for_status()
+            result = response.json()
+            if endpoint == "predict" and bundle.metadata.get("test_reliability") and not result["statistics"]["holdout_reliability"]:
+                raise ValueError("Prediction is missing the saved calibration statistics")
+            if endpoint == "benchmark" and payload.get("prior_snapshots"):
+                growth = result["creator_report"]["statistics"]["growth"]
+                if len(growth["points"]) != len(payload["prior_snapshots"]) + 1 or not growth.get("projection"):
+                    raise ValueError("Benchmark example did not return its observed growth and scenario")
         landing = client.get("/")
         landing.raise_for_status()
         if "Make your next post" not in landing.text:
@@ -76,6 +83,7 @@ def main():
         if client.get("/assets/index.html").status_code != 404:
             raise ValueError("A dashboard HTML asset is reachable outside its route guard")
         client.get("/assets/app.js").raise_for_status()
+        client.get("/assets/analytics.js").raise_for_status()
         client.get("/assets/style.css").raise_for_status()
         client.get("/api/capabilities").raise_for_status()
         snapshot = {"url": "https://www.tiktok.com/@example/video/6718335390845095173", "goal": "saves", "snapshot": {"views": 10000, "age_days": 10, "shares": 20, "saves": 10, "comments": 5}}
@@ -101,6 +109,7 @@ def main():
         "api_target": arguments.base_url or "in-process FastAPI app",
         "real_video_upload": "passed", "link_snapshot_comparison": "passed",
         "creator_reports": "passed: bounded metrics, prioritized actions, and one next experiment for drafts and published snapshots",
+        "statistical_analytics": "passed: saved calibration statistics, repeated view counts, and the growth scenario",
         "live_gemini_request": "not requested; configure credentials and explicitly opt in to review",
         "notebooks": notebook_results,
         "browser_visual_check": "Not performed by this script; requires separate browser verification",

@@ -4,5 +4,11 @@
   "likes": 500,
   "comments": 30,
   "shares": 50,
-  "saves": 20
+  "saves": 20,
+  "prior_snapshots": [
+    {"age_days": 7, "views": 2300},
+    {"age_days": 8, "views": 5100},
+    {"age_days": 9, "views": 7100}
+  ],
+  "watch": {"average_watch_seconds": 13.5, "completion_rate": 0.32}
 }

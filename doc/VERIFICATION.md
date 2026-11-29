@@ -1,5 +1,17 @@
 # Verification Record
 
+## ETL, analytics and trends, 27 November 2026
+
+| Check | Observed result |
+| --- | --- |
+| Training and artifact | Run `9fa94beae61a` processed 1,000,000 raw rows and fit 229,665 posts. The prior model and report were archived. The artifact checksum and readiness run ID matched. |
+| Python tests | 96 passed, including cross-shard deduplication, Unicode feature parity, growth scenarios, watch metrics, evidence validation and market-specific trend matching. |
+| Browser | Desktop and 390px mobile Chrome rendered growth and prediction plots. Verified the actual form submissions, source filter, Taiwan-to-draft handoff and zero automatic AI submissions. |
+| HTTP and live feeds | Real model prediction, snapshot comparison, video upload and both Google RSS feeds succeeded. |
+| Providers | Gemini and approved TikTok Discovery were tested with fixtures. The live Discovery connection awaits advertiser credentials. |
+
+The paired creator-bootstrap interval for May average precision gain was −0.00484 to +0.01069. The reused June holdout showed improved average precision and lower threshold recall. See the [run report](../outputs/run/report.json).
+
 ## Follow-up review, 19 November 2026
 
 - Existing regression suite: 83 tests passed. Seven new trend tests passed separately (90 total), covering response bounds, unsafe XML, redirects, stale data exclusion, market scope, citation validation, coalesced refreshes and paid-review identity stability.
@@ -10,7 +22,7 @@
 - VideoAVE, MicroLens and KuaiSearch were removed from active commerce recommendations. KuaiSearch files moved to ignored `dataset/excluded/kuaisearch_demo/`; its downloader was retired. See SOURCE_REVIEW.md for retained dataset provenance/rights limitations.
 - Single-worker SQLite and deployment limits below still apply. No approved TikTok Discovery integration, alpha Google Trends API access, new PH sales corpus or live creative-style API is claimed.
 
-Updated 17 November 2026. Current trained model run: `0e302fb1763f`. Verification below distinguishes the creator-report revision from previous deployment checks.
+The following records describe the 17 November 2026 revision of model run `0e302fb1763f`.
 
 ## Current model and creator-report revision
 

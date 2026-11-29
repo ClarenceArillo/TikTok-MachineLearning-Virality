@@ -38,3 +38,38 @@ def calibration_table(labels, probabilities):
     return frame.groupby("bin", observed=True).agg(
         rows=("label", "size"), mean_probability=("probability", "mean"), observed_rate=("label", "mean"),
     ).reset_index().assign(bin=lambda data: data["bin"].astype(str))
+
+
+def reliability_bins(labels, probabilities):
+    """Equal-frequency held-out groups with descriptive 95% Wilson intervals."""
+    frame = pd.DataFrame({"label": np.asarray(labels, dtype=int), "probability": probabilities})
+    frame["group"] = pd.qcut(frame["probability"], q=10, labels=False, duplicates="drop").fillna(0)
+    rows = []
+    for _, group in frame.groupby("group", sort=True):
+        size = len(group)
+        observed = float(group["label"].mean())
+        z = 1.959963984540054
+        denominator = 1 + z * z / size
+        center = (observed + z * z / (2 * size)) / denominator
+        radius = z / denominator * np.sqrt(observed * (1 - observed) / size + z * z / (4 * size * size))
+        scores = group["probability"]
+        rows.append({"rows": size, "predicted": float(scores.mean()), "observed": observed,
+                     "score_min": float(scores.min()), "score_max": float(scores.max()),
+                     "observed_interval_95": [max(0., center - radius), min(1., center + radius)]})
+    return rows
+
+
+def paired_precision_interval(labels, candidate, incumbent, creators, seed, repeats=400):
+    """Resample creators together because one creator may have several posts."""
+    labels = np.asarray(labels, dtype=int)
+    _, cluster = np.unique(creators, return_inverse=True)
+    size = int(cluster.max()) + 1
+    rng = np.random.default_rng(seed)
+    differences = []
+    for _ in range(repeats):
+        counts = np.bincount(rng.integers(size, size=size), minlength=size)[cluster]
+        if np.unique(labels[counts > 0]).size < 2:
+            continue
+        differences.append(average_precision_score(labels, candidate, sample_weight=counts)
+                           - average_precision_score(labels, incumbent, sample_weight=counts))
+    return np.quantile(differences, [.025, .975]).tolist() if differences else None

@@ -1,9 +1,36 @@
 {
-  "version": "ph-commerce-2026-11-17-v1",
+  "version": "creator-strategy-2026-11-v2",
   "reviewed_on": "2026-11-17",
   "review_due": "2026-12-17",
-  "scope": "Philippines-first commerce guidance. Platform guidance, marketing case studies and forecasts are test hypotheses, not independent estimates of causal uplift. No live trend feed is connected.",
+  "scope": "Platform guidance and behavioral research inform creative experiments. Live topics are fetched and dated separately.",
   "sources": [
+    {
+      "id": "creative_codes",
+      "title": "TikTok Creative Codes",
+      "url": "https://ads.tiktok.com/business/en-US/creative-codes",
+      "publisher": "TikTok for Business",
+      "published": null,
+      "evidence_type": "platform_guidance",
+      "market": "global"
+    },
+    {
+      "id": "curiosity_research",
+      "title": "Loewenstein on the psychology of curiosity",
+      "url": "https://www.cmu.edu/dietrich/sds/docs/loewenstein/PsychofCuriosity.pdf",
+      "publisher": "Psychological Bulletin",
+      "published": "1994",
+      "evidence_type": "behavioral_research",
+      "market": "general"
+    },
+    {
+      "id": "sharing_research",
+      "title": "Berger and Milkman on why people share content",
+      "url": "https://journals.sagepub.com/doi/10.1509/jmr.10.0353",
+      "publisher": "Journal of Marketing Research",
+      "published": "2012",
+      "evidence_type": "behavioral_research",
+      "market": "research outside TikTok"
+    },
     {
       "id": "creative",
       "title": "Creative best practices for performance ads",
@@ -96,6 +123,42 @@
     }
   ],
   "strategies": [
+    {
+      "id": "answer_curiosity",
+      "title": "Open a specific question and deliver the answer",
+      "rule": "Make a relevant gap in the viewer's knowledge clear, hint at the payoff, and show the answer in the video. For a product benefit, consider showing the result in the first shot. Compare early retention on similar posts.",
+      "goals": ["reach", "engagement", "saves", "shares", "product_promotion", "affiliate", "seller"],
+      "stage": "hook",
+      "sources": ["curiosity_research", "creative_codes"],
+      "trend_sensitive": false
+    },
+    {
+      "id": "visible_progress",
+      "title": "Show progress toward the promised result",
+      "rule": "Test an opening promise, visible proof or a short sequence of steps, then deliver the payoff. Use cuts and text when they clarify progress. Compare average watch time or completion on videos of similar length and age.",
+      "goals": ["reach", "engagement", "saves", "shares", "product_promotion", "affiliate", "seller"],
+      "stage": "retention",
+      "sources": ["creative_codes"],
+      "trend_sensitive": false
+    },
+    {
+      "id": "useful_takeaway",
+      "title": "Give viewers a reason to save or share",
+      "rule": "Offer a checklist, comparison or specific takeaway that viewers can use later or send to someone facing the same problem. Pick one action and measure its rate per 1,000 views.",
+      "goals": ["reach", "engagement", "saves", "shares", "product_promotion", "affiliate", "seller"],
+      "stage": "engagement",
+      "sources": ["sharing_research", "creative_codes"],
+      "trend_sensitive": false
+    },
+    {
+      "id": "specific_reply",
+      "title": "Invite one concrete reply",
+      "rule": "Ask one question about a choice, obstacle or experience that the video actually addresses. Compare relevant comments per 1,000 views and read what viewers asked for.",
+      "goals": ["reach", "engagement", "saves", "shares", "product_promotion", "affiliate", "seller"],
+      "stage": "engagement",
+      "sources": ["creative_codes"],
+      "trend_sensitive": false
+    },
     {
       "id": "demonstrate_value",
       "title": "Show the product solving one real problem",

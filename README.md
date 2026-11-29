@@ -1,6 +1,6 @@
 # TikTok Reach Lab
 
-Review TikTok drafts and published performance, analyze product/affiliate metrics, and discover Philippine search trends. Built with FastAPI, a historical metadata model and optional Gemini advice.
+Review TikTok drafts, track published view growth, analyze product and affiliate metrics, and discover live topics in the Philippines and Taiwan. Built with FastAPI, a historical reach model and optional Gemini coaching.
 
 ## Run locally
 
@@ -29,20 +29,23 @@ Serve through FastAPI; opening HTML directly or using a static preview does not 
 
 Predictions require the trusted `models/virality.joblib` artifact. For a fresh checkout without it, install `requirements-dev.txt`, provide `dataset/train-00000-of-00010.parquet`, then run `python -m src.train --config configs/default.json`. Serving an existing artifact does not require the dataset.
 
+Training reads required columns in Arrow batches, filters outcomes by availability, and selects one snapshot per post across files. The `dataset` setting accepts a Parquet file, directory, or glob such as `dataset/train-*.parquet`. Use `training_threads` to set the CPU budget. The run report records shard checksums, exclusions, candidate comparisons and calibration.
+
 ## Features and configuration
 
-- Review video drafts, inspect TikTok links, estimate historical reach, or enter analytics manually.
-- Choose audience growth, product promotion, affiliate commission or Shop orders. Commerce reports use supplied counts; no sales predictor is trained.
-- Browse/filter Google Trends PH topics and use a topic in a draft. Official RSS refreshes every ten minutes while the server runs. Fresh topics can inform relevant AI experiments; search trends do not verify TikTok styles or sounds.
-- Optional Gemini reviews require server-side `GEMINI_API_KEY`, an available `GEMINI_MODEL`, `VIRALITY_API_KEY`, and explicit submission consent. Page loads and trend refreshes never call Gemini. Saved reviews may reuse earlier trend context.
+- **Quick estimate** charts your historical reach score against validation scores and shows how estimated rates compare with observed holdout rates.
+- **Analyze my numbers** and **Review a TikTok post** chart repeated view counts. Add at least three earlier readings to see a short-horizon scenario when recent intervals support it. Add watch time and completion for better retention coaching.
+- **Creative plans** propose a hook, a retention format and an engagement technique with one metric each. Commerce goals add a sales technique focused on the available product, order or commission data.
+- **Trending topics** checks official Google RSS for the Philippines and Taiwan every ten minutes while the server runs. Each listing identifies its source, market and update time. Add `TIKTOK_DISCOVERY_ADVERTISER_ID` and `TIKTOK_DISCOVERY_ACCESS_TOKEN` for approved TikTok Business hashtag rankings. [TikTok Discovery documentation](https://business-api.tiktok.com/portal/docs?id=1825119032526849)
+- Optional Gemini coaching uses the supplied analytics and relevant fresh topics. It requires server-side `GEMINI_API_KEY`, an available `GEMINI_MODEL`, `VIRALITY_API_KEY`, and explicit submission consent. Saved reviews may reuse earlier trend context.
 
 Create a private root `.env` using [`.env.example`](.env.example) as a reference. Production also requires HTTPS, both OAuth clients, allowed hosts, controller/contact details and durable private state. Follow the [deployment runbook](doc/DEPLOYMENT.md).
 
 ## Evidence and documentation
 
-The model supplies a limited historical signal, with no guarantee of views, sales or creative uplift. Dataset commercial-use rights and Philippine representativeness remain unverified. KuaiSearch, VideoAVE and MicroLens are excluded from active commerce recommendations. Automated TikTok Discovery access is not implemented.
+Run `9fa94beae61a` trained on 229,665 of one million raw rows. The selected ensemble increased average precision from **0.15118 to 0.15423** on May validation and **0.17646 to 0.17993** on the reused June 2025 holdout. The validation estimate is uncertain and recall fell from 14.5% to 10.9% at the respective selected thresholds. Fresh market data is still needed for independent evaluation. [Run report](outputs/run/report.json)
 
-The latest review recorded **90 Python tests**, DOM interaction checks and live local HTTP/feed checks passing. Real OAuth, live AI advice quality and desktop/mobile visual rendering remain unverified. Details and dates are in the [verification record](doc/VERIFICATION.md).
+The current verification covers 96 Python tests, desktop and mobile Chrome, the saved model through HTTP, and both live Google feeds. Gemini and TikTok Business Discovery were exercised with fixtures. [Verification record](doc/VERIFICATION.md)
 
 - [Deployment and configuration](doc/DEPLOYMENT.md)
 - [Security, consent and AI cost controls](doc/SECURITY.md)

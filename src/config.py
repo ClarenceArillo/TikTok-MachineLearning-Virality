@@ -18,6 +18,7 @@ class Config:
     minimum_cohort: int = 1000
     seed: int = 42
     max_training_rows: int | None = None
+    training_threads: int = 4
 
     def __post_init__(self):
         if not 0.5 < self.percentile < 1:
@@ -26,6 +27,8 @@ class Config:
             raise ValueError("minimum_cohort must be at least 20")
         if self.max_training_rows is not None and self.max_training_rows < 100:
             raise ValueError("max_training_rows must be at least 100")
+        if not 1 <= self.training_threads <= 32:
+            raise ValueError("training_threads must be between 1 and 32")
 
     @classmethod
     def load(cls, path=None):

@@ -19,11 +19,26 @@ def predict_metadata(payload, bundle):
     missing = [name for name in ["music_duration", "poi_category", "poi_type"] if getattr(payload, name) is None]
     if missing:
         warnings.append("Some optional audio/place details are unspecified; trained missing-value handling is used.")
+    model = bundle.metadata
+    test_metrics = model.get("test_metrics", {})
+    reliability = model.get("test_reliability", [])
+    score_group = None
+    if reliability and reliability[0]["score_min"] <= probability <= reliability[-1]["score_max"]:
+        score_group = next(group for group in reliability if probability <= group["score_max"])
+    statistics = {
+        "training_baseline": model.get("training_positive_rate"),
+        "selection_quantiles": model.get("validation_probability_quantiles", {}),
+        "holdout_metrics": {key: test_metrics[key] for key in
+                            ("rows", "prevalence", "average_precision", "roc_auc", "brier") if key in test_metrics},
+        "holdout_reliability": reliability,
+        "holdout_score_group": score_group,
+        "evaluation_scope": model.get("evaluation_status"),
+    }
     return {
         "historical_probability": probability, "threshold": bundle.metadata["decision_threshold"],
         "above_decision_threshold": probability >= bundle.metadata["decision_threshold"],
         "target": bundle.metadata["target"], "run_id": bundle.metadata["run_id"],
-        "warnings": warnings, "missing_optional_fields": missing,
+        "warnings": warnings, "missing_optional_fields": missing, "statistics": statistics,
     }
 
 

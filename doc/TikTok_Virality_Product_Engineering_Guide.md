@@ -20,7 +20,7 @@ The dataset does not provide aligned media outcomes, follower counts, growth ser
 
 The landing page at `/` routes its main CTA to `/login`. Unconfigured providers explain their setup status; local mode offers workspace access. Production requires a verified session for `/dashboard`. Workspace navigation includes Home, Sign in and authenticated sign-out. Privacy and terms remain public.
 
-Trending topics fetches Google Trends PH RSS every ten minutes while the server runs, including without visitors. Users can filter topics, inspect their source and transfer a topic to a draft. Fresh topics can guide opted-in AI experiments with source citations. Search interest does not establish popular editing styles, sounds or purchase intent. Creative Center is linked for manual research; automated TikTok Discovery is not implemented.
+**Trending topics** fetches Google Trends RSS for the Philippines and Taiwan every ten minutes. The dashboard shows the market, source, freshness and changes across Google volume bucket readings. Users can filter topics and transfer a topic to a draft. An approved TikTok for Business advertiser can supply seven-day hashtag rankings alongside Google search interest. [TikTok Discovery documentation](https://business-api.tiktok.com/portal/docs?id=1825119032526849)
 
 
 ### Commerce goals and analytical decisions
@@ -29,7 +29,7 @@ The Philippines-first extension adds product promotion, TikTok affiliate commiss
 
 Published reports use product impressions, clicks, attributed orders, GMV, actual commission and spend when supplied. They name denominators, preserve unknowns, expose uncertainty and choose a stage-specific test. They do not infer sales from likes or label rates against an absent Philippine baseline. **Analyze my numbers** supports local commerce analysis without a model, link or paid AI request; an unsupported historical age cohort does not prevent the separate commerce decision.
 
-The AI receives a dated, sourced strategy pack and must cite valid strategy and fact IDs for every commerce priority. Sources and dataset assessments are visible under **Research & sources**. Expired forecast rules are suppressed. Google Trends PH RSS supplies live search topics. No authorized Shop importer or trained sales predictor is implemented. See [current source decisions](SOURCE_REVIEW.md). See [commerce research and implementation decisions](COMMERCE_RESEARCH.md).
+The coach receives dated strategies, measurements, the creative brief and relevant fresh topics. Its plan proposes a first line and shot, a retention format, one engagement technique and, for commerce goals, a sales technique tied to the relevant funnel step. The report links each item to the supplied evidence and source and picks one change to test. [Current source decisions](SOURCE_REVIEW.md)
 
 ### Draft review
 
@@ -49,7 +49,7 @@ The report explains recorded reach relative to historical posts of a similar age
 
 Optional Gemini interpretation receives the available statistics, caption, goal, audience and local report. It does not watch the linked video. It may propose an opening or caption experiment, but must not claim a scene, pacing issue or retention drop was observed. Upload the actual file for content-specific observations.
 
-Published counts describe what happened; they do not establish why. Do not diagnose weak retention, poor watch time, a weak opening, algorithm suppression, or a causal reason for reach from a snapshot. These outcomes never become pre-publication model inputs.
+For a growth chart, add earlier view readings for the same post. The chart shows recorded change, average change per day and a recent-rate scenario when at least three intervals of an hour or longer support it. Its shaded range represents variation across the observed rates. Watch time and completion are optional TikTok Studio inputs. Use those measurements and a comparable post to choose a retention experiment.
 
 ### Goals and next-post experiments
 

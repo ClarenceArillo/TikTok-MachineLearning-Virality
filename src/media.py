@@ -14,7 +14,7 @@ from typing import Annotated, Literal
 import av
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from src.config import ROOT
-from src.creator_coach import CreatorInterpretation, coach_context, coach_instructions, interpret_snapshot, validate_coaching
+from src.creator_coach import StructuredCreatorInterpretation, coach_context, coach_instructions, interpret_snapshot, validate_coaching
 
 
 def inspect_video(stream, max_seconds=180):
@@ -149,8 +149,8 @@ class GeminiReviewer:
                 model=self.settings.gemini_model,
                 contents=[uploaded, "Review this video. Supplied context: " + context],
                 config={
-                    "system_instruction": instructions, "temperature": .2, "max_output_tokens": 4096,
-                    "response_mime_type": "application/json", "response_schema": CreatorInterpretation if analytics is not None else VideoReview,
+                    "system_instruction": instructions, "temperature": .2, "max_output_tokens": 6144 if analytics is not None else 4096,
+                    "response_mime_type": "application/json", "response_schema": StructuredCreatorInterpretation if analytics is not None else VideoReview,
                 },
             )
             if not isinstance(response.text, str) or len(response.text.encode()) > 32768:

@@ -15,9 +15,9 @@ from sklearn.pipeline import Pipeline
 
 from src.api import PredictionInput, create_app
 from src.config import Config, ROOT
-from src.data import fit_cutoffs, label_records, prepare_records, split_records
+from src.data import dataset_files, extract_splits, fit_cutoffs, label_records, prepare_records, split_records
 from src.evaluation import metrics
-from src.features import FEATURES, build_features, make_preprocessor
+from src.features import FEATURES, build_enriched_features, build_features, make_preprocessor
 from src.model import ModelBundle, load_bundle
 from src.security import SecuritySettings
 
@@ -58,6 +58,36 @@ class DataTests(unittest.TestCase):
         self.raw.loc[0, "collected_time"] = "2025-06-10T00:00:00Z"
         splits = split_records(prepare_records(self.raw), Config())
         self.assertNotIn(0, set(splits.train.id))
+
+    def test_batch_etl_resolves_shard_duplicates_after_availability(self):
+        early = self.raw.iloc[[0]].copy()
+        early["stats_time"] = "2025-04-18T00:00:00Z"
+        early["play_count"] = 300
+        early["digg_count"] = -1
+        late = early.copy()
+        late["stats_time"] = "2025-07-01T00:00:00Z"
+        late["play_count"] = 10**8
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            self.raw.to_parquet(path / "train-a.parquet")
+            pd.concat([early, late], ignore_index=True).to_parquet(path / "train-b.parquet")
+            parts, audit = extract_splits(dataset_files(path / "train-*.parquet"), Config(), batch_size=75)
+        chosen = parts.train.loc[parts.train.id.eq(0)].iloc[0]
+        self.assertEqual(chosen.play_count, 300)
+        self.assertTrue(pd.isna(chosen.digg_count))
+        self.assertEqual(audit["unavailable_before_split"], 1)
+        self.assertEqual(audit["selected_snapshots"]["train"], 200)
+        self.assertEqual(audit["raw_unique_posts"], 600)
+
+    def test_enriched_caption_handles_unicode_and_uses_publication_fields(self):
+        frame = self.raw.iloc[[0]].copy()
+        frame["desc"] = "Try this! \U0001f600 #Food #\u98df\u8b5c @example https://example.com"
+        features = build_enriched_features(frame)
+        self.assertEqual(set(features.iloc[0].tag_text.split()), {"food", "recipe", "\u98df\u8b5c"})
+        self.assertEqual(features.iloc[0].caption_emoji, 1)
+        self.assertNotIn("example", features.iloc[0].story_text)
+        frame["play_count"], frame["user_id"] = 10**9, 322
+        pd.testing.assert_frame_equal(build_enriched_features(frame), features)
 
     def test_training_cutoffs_ignore_test_outcomes(self):
         splits = split_records(prepare_records(self.raw), Config())

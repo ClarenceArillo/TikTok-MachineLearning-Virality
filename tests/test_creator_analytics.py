@@ -67,6 +67,23 @@ class CreatorAnalyticsTests(unittest.TestCase):
         report, _ = published_analytics(BenchmarkInput(views=1000, age_days=10, shares=0), None, {}, bundle)
         self.assertEqual(report["metrics"][1]["tone"], "neutral")
 
+    def test_plan_checks_strategy_category_and_displays_facts(self):
+        snapshot = BenchmarkInput(views=10000, age_days=10, shares=12)
+        _, analytics = published_analytics(snapshot, None, {}, reference_bundle())
+        payload = coaching()
+        item = {"action": "Show the result", "rationale": "Clarify the goal", "watch": "Completion",
+                "evidence_ids": ["shares"], "strategy_ids": ["answer_curiosity"]}
+        payload["creative_plan"] = {
+            "hook": item, "retention": {**item, "strategy_ids": ["visible_progress"]},
+            "engagement": {**item, "strategy_ids": ["useful_takeaway"]},
+        }
+        plan = validate_coaching(json.dumps(payload), analytics)["creative_plan"]
+        self.assertEqual(plan["hook"]["evidence"], analytics["facts"]["shares"])
+        self.assertTrue(plan["hook"]["sources"])
+        payload["creative_plan"]["retention"]["strategy_ids"] = ["specific_reply"]
+        with self.assertRaises(ValueError):
+            validate_coaching(json.dumps(payload), analytics)
+
     def test_draft_uses_limited_historical_signal_without_a_view_forecast(self):
         publication = PublicationContext(scheduled_at="2026-11-17T00:00:00Z", goal="saves", audience="Home cooks")
         report, analytics = draft_analytics({"duration": 20, "has_audio": False, "orientation": "portrait"}, publication, {"historical_probability": .08}, reference_bundle())
@@ -156,6 +173,33 @@ class CreatorWorkflowTests(unittest.TestCase):
         self.assertEqual(no_snapshot.json()["ai_interpretation"]["status"], "needs_snapshot")
         self.assertEqual(local.json()["creator_report"]["source"], "analytics")
         self.provider.models.generate_content.assert_not_called()
+
+    def test_manual_readings_report_growth_explain_projection_and_gate_ai(self):
+        payload = {"views": 900, "age_days": 1, "shares": 8, "caption": "Lunch recipes",
+                   "prior_snapshots": [{"age_days": age, "views": views} for age, views in [(0, 0), (.25, 200), (.5, 450), (.75, 700)]],
+                   "watch": {"average_watch_seconds": 12.5, "completion_rate": .31}}
+        self.provider.models.generate_content.return_value = SimpleNamespace(text=json.dumps(coaching()))
+        with self.client() as client:
+            local = client.post("/api/benchmark", json=payload)
+            self.assertEqual(local.status_code, 200, local.text)
+            stats = local.json()["creator_report"]["statistics"]
+            self.assertEqual(stats["growth"]["view_change"], 900)
+            self.assertIsNone(stats["growth"]["relative_change"])
+            self.assertEqual(stats["growth"]["projection"]["views"], 1800)
+            self.assertEqual(stats["retention"]["completion_rate"], .31)
+            self.assertEqual(client.post("/api/benchmark", json={**payload, "include_gemini": True}).status_code, 422)
+            self.provider.models.generate_content.assert_not_called()
+            coached = client.post("/api/benchmark", json={**payload, "include_gemini": True, "consent": True})
+            self.assertEqual(coached.json()["ai_interpretation"]["status"], "complete")
+            sent = json.loads(self.provider.models.generate_content.call_args.kwargs["contents"][0])
+            self.assertEqual(sent["measurements"]["growth"]["projection"]["horizon_hours"], 24)
+            self.assertIn("retention", sent["trusted_facts"])
+            payload["prior_snapshots"][-1]["views"] = 1000
+            revised = client.post("/api/benchmark", json=payload).json()["creator_report"]["statistics"]["growth"]
+            self.assertTrue(revised["count_decreased"])
+            self.assertNotIn("projection", revised)
+            payload["prior_snapshots"][-1]["age_days"] = 1
+            self.assertEqual(client.post("/api/benchmark", json=payload).status_code, 422)
 
     def test_uploaded_coaching_receives_analytics_and_cleans_remote_file(self):
         self.provider.models.generate_content.return_value = SimpleNamespace(text=json.dumps(coaching("draft")))

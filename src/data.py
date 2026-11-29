@@ -1,5 +1,6 @@
 """Data validation, snapshot selection, and point-in-time splits."""
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -30,7 +31,11 @@ def prepare_records(frame):
     result["available_time"] = result[["stats_time_dt", "collected_time_dt"]].max(axis=1)
     result["snapshot_age_days"] = (result["stats_time_dt"] - result["create_time_dt"]).dt.total_seconds() / 86400
     result["age_band"] = pd.cut(result["snapshot_age_days"], AGE_EDGES, labels=AGE_LABELS, include_lowest=True)
-    result["play_count"] = pd.to_numeric(result["play_count"], errors="coerce")
+    for column in OUTCOMES:
+        counts = pd.to_numeric(result[column], errors="coerce")
+        if counts.isna().any() or counts.lt(0).any() or not np.isfinite(counts).all():
+            counts = counts.where(counts.ge(0) & np.isfinite(counts))
+        result[column] = counts
     result["eligible"] = (
         result["id"].notna() & result["user_id"].notna() & result["create_time_dt"].notna()
         & result["stats_time_dt"].notna() & result["collected_time_dt"].notna()
@@ -56,22 +61,90 @@ class Splits:
 
 
 def split_records(prepared, config):
-    validation_start = pd.Timestamp(config.validation_start)
-    test_start = pd.Timestamp(config.test_start)
-    if validation_start.tzinfo is None or test_start.tzinfo is None or validation_start >= test_start:
-        raise ValueError("Split boundaries must be timezone-aware and validation_start < test_start")
+    validation_start, test_start = split_boundaries(config)
     conflicting = prepared.groupby("id")["create_time"].nunique()
     if (conflicting > 1).any():
         raise ValueError("Repeated post IDs disagree about publication time")
-    train = choose_snapshot(prepared.loc[prepared["create_time_dt"] < validation_start], validation_start)
-    validation = choose_snapshot(prepared.loc[
-        prepared["create_time_dt"].ge(validation_start) & prepared["create_time_dt"].lt(test_start)
-    ], test_start)
-    test = choose_snapshot(prepared.loc[prepared["create_time_dt"] >= test_start])
-    for name, rows in [("train", train), ("validation", validation), ("test", test)]:
+    return checked_splits(*(choose_snapshot(rows) for rows in partition_records(prepared, validation_start, test_start)))
+
+
+def split_boundaries(config):
+    validation_start, test_start = pd.Timestamp(config.validation_start), pd.Timestamp(config.test_start)
+    if validation_start.tzinfo is None or test_start.tzinfo is None or validation_start >= test_start:
+        raise ValueError("Split boundaries must be timezone-aware and validation_start < test_start")
+    return validation_start, test_start
+
+
+def partition_records(prepared, validation_start, test_start):
+    created, available = prepared["create_time_dt"], prepared["available_time"]
+    valid = prepared["eligible"]
+    return (
+        prepared.loc[valid & created.lt(validation_start) & available.lt(validation_start)],
+        prepared.loc[valid & created.ge(validation_start) & created.lt(test_start) & available.lt(test_start)],
+        prepared.loc[valid & created.ge(test_start)],
+    )
+
+
+def checked_splits(train, validation, test):
+    for name, rows in zip(("train", "validation", "test"), (train, validation, test)):
         if len(rows) < 100:
             raise ValueError(f"Insufficient {name} records after point-in-time filtering: {len(rows)}")
     return Splits(train, validation, test)
+
+
+def dataset_files(path):
+    """Resolve a file, a Parquet directory, or a glob in deterministic order."""
+    path = Path(path)
+    if path.is_file():
+        return [path]
+    paths = sorted(path.glob("*.parquet") if path.is_dir() else path.parent.glob(path.name))
+    files = [file for file in paths if file.is_file() and file.suffix.lower() == ".parquet"]
+    if not files:
+        raise ValueError(f"No Parquet files matched {path}")
+    return files
+
+
+def extract_splits(paths, config, *, batch_size=65536):
+    """Read projected Arrow batches and retain only rows eligible for a split."""
+    boundaries = split_boundaries(config)
+    columns = ("train", "validation", "test")
+    partitions = {name: [] for name in columns}
+    identities = []
+    audit = {"raw_rows": 0, "invalid_rows": 0, "after_time_boundaries": dict.fromkeys(columns, 0)}
+    audit["missing_or_invalid_counts"] = dict.fromkeys(OUTCOMES, 0)
+    for path in paths:
+        source = parquet.ParquetFile(path)
+        missing = set(REQUIRED_COLUMNS) - set(source.schema_arrow.names)
+        if missing:
+            raise ValueError(f"{path.name} is missing required columns: {sorted(missing)}")
+        for batch in source.iter_batches(batch_size=batch_size, columns=REQUIRED_COLUMNS):
+            prepared = prepare_records(batch.to_pandas())
+            prepared["source_row"] += audit["raw_rows"]
+            audit["raw_rows"] += len(prepared)
+            audit["invalid_rows"] += int((~prepared["eligible"]).sum())
+            identities.append(prepared[["id", "create_time"]])
+            for name in OUTCOMES:
+                audit["missing_or_invalid_counts"][name] += int(prepared[name].isna().sum())
+            for name, rows in zip(columns, partition_records(prepared, *boundaries)):
+                audit["after_time_boundaries"][name] += len(rows)
+                if len(rows):
+                    partitions[name].append(choose_snapshot(rows))
+    if not identities:
+        raise ValueError("The selected Parquet files contain no rows")
+    identity = pd.concat(identities, ignore_index=True)
+    repeated = identity.loc[identity["id"].duplicated(keep=False)]
+    if repeated.groupby("id")["create_time"].nunique().gt(1).any():
+        raise ValueError("Repeated post IDs disagree about publication time")
+    audit["raw_unique_posts"] = int(identity["id"].nunique())
+    audit["unavailable_before_split"] = audit["raw_rows"] - audit["invalid_rows"] - sum(audit["after_time_boundaries"].values())
+    selected = []
+    for name, batches in partitions.items():
+        if not batches:
+            raise ValueError(f"Insufficient {name} records after point-in-time filtering: 0")
+        rows = choose_snapshot(pd.concat(batches, ignore_index=True)).reset_index(drop=True)
+        selected.append(rows)
+    audit["selected_snapshots"] = dict(zip(columns, map(len, selected)))
+    return checked_splits(*selected), audit
 
 
 def fit_cutoffs(train, percentile=.95, minimum_cohort=1000):

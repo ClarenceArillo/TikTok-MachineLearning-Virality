@@ -3,16 +3,17 @@ from datetime import datetime
 from typing import Annotated, Literal
 
 import pandas as pd
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 CreatorGoal = Literal["reach", "engagement", "saves", "shares", "product_promotion", "affiliate", "seller"]
+Market = Literal["PH", "global", "TW"]
 
 
 class CommerceContext(BaseModel):
     """Creator-supplied briefing, never a trained model feature."""
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
-    market: Literal["PH", "global", "TW"] = "PH"
+    market: Market = "PH"
     language: Literal["English", "Filipino", "Taglish", "Traditional Chinese"] = "Taglish"
     product_name: str = Field(default="", max_length=160)
     category: str = Field(default="", max_length=100)
@@ -42,6 +43,8 @@ class PublicationContext(BaseModel):
     goal: CreatorGoal = "reach"
     audience: str = Field(default="", max_length=200)
     commerce: CommerceContext | None = None
+    market: Market = "PH"
+    trend_id: str | None = Field(default=None, pattern=r"^(google|tiktok)-[0-9a-f]{16}$")
     challenges: list[Annotated[str, Field(max_length=100)]] = Field(default_factory=list, max_length=50)
     scheduled_at: datetime
     music_duration: float | None = Field(default=None, gt=0, le=7200)
@@ -71,14 +74,31 @@ class PredictionInput(PublicationContext):
         }])
 
 
-class BenchmarkInput(BaseModel):
+class ViewSnapshot(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     views: int = Field(ge=0, le=10**12)
     age_days: float = Field(ge=0, le=10000)
+
+
+class BenchmarkInput(ViewSnapshot):
     likes: int | None = Field(default=None, ge=0, le=10**12)
     comments: int | None = Field(default=None, ge=0, le=10**12)
     shares: int | None = Field(default=None, ge=0, le=10**12)
     saves: int | None = Field(default=None, ge=0, le=10**12)
+
+
+class WatchSnapshot(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    average_watch_seconds: float | None = Field(default=None, ge=0, le=86400)
+    completion_rate: float | None = Field(default=None, ge=0, le=1)
+
+
+def validate_snapshot_history(points, latest=None):
+    ages = [point.age_days for point in points]
+    if len(ages) != len(set(ages)):
+        raise ValueError("Each earlier snapshot needs a different post age")
+    if latest is not None and any(age >= latest.age_days for age in ages):
+        raise ValueError("Earlier snapshots must precede the latest recorded post age")
 
 
 class PerformanceInput(BenchmarkInput):
@@ -86,6 +106,17 @@ class PerformanceInput(BenchmarkInput):
     audience: str = Field(default="", max_length=200)
     commerce: CommerceContext | None = None
     commerce_snapshot: CommerceSnapshot | None = None
+    market: Market = "PH"
+    caption: str = Field(default="", max_length=10000)
+    prior_snapshots: list[ViewSnapshot] = Field(default_factory=list, max_length=24)
+    watch: WatchSnapshot | None = None
+    include_gemini: bool = False
+    consent: bool = False
+
+    @model_validator(mode="after")
+    def ordered_snapshots(self):
+        validate_snapshot_history(self.prior_snapshots, self)
+        return self
 
 
 class CommerceAnalysisInput(BaseModel):
@@ -95,15 +126,28 @@ class CommerceAnalysisInput(BaseModel):
     commerce: CommerceContext = Field(default_factory=CommerceContext)
     commerce_snapshot: CommerceSnapshot | None = None
     video_views: int | None = Field(default=None, ge=0, le=10**12)
+    watch: WatchSnapshot | None = None
+    caption: str = Field(default="", max_length=10000)
+    include_gemini: bool = False
+    consent: bool = False
 
 
 class LinkInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     url: str = Field(min_length=10, max_length=2048)
+    caption: str = Field(default="", max_length=10000)
     snapshot: BenchmarkInput | None = None
     goal: CreatorGoal = "reach"
     audience: str = Field(default="", max_length=200)
     commerce: CommerceContext | None = None
     commerce_snapshot: CommerceSnapshot | None = None
+    market: Market = "PH"
+    prior_snapshots: list[ViewSnapshot] = Field(default_factory=list, max_length=24)
+    watch: WatchSnapshot | None = None
     include_gemini: bool = False
     consent: bool = False
+
+    @model_validator(mode="after")
+    def ordered_snapshots(self):
+        validate_snapshot_history(self.prior_snapshots, self.snapshot)
+        return self

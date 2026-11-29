@@ -100,36 +100,35 @@ display(training.groupby("viral")[outcome_names].median())
 print("Raw creator IDs, outcome counts, quality scores, and snapshot ages are absent from features:")
 print(features.columns.tolist())''', "Likes, comments, shares, and saves are recorded after posting and remain outside the predictors. Creator status at publication and vq_score availability cannot be verified, so they are also excluded from the first model."),
     ])
-    save("03_model_preparation.ipynb", "03 - Target and model preparation", "Construct point-in-time splits, frozen age-band targets, metadata baselines, and the caption-plus-metadata feature frame. This notebook inspects preparation without fitting a classifier or vocabulary.", [
-        ("Set up paths", "Use the shared default experiment configuration.", SETUP, "Changing configs/default.json changes the reproducible experiment; it does not silently modify any raw data."),
-        ("Select snapshots at the split boundaries", "Training labels must be available before May; validation labels before June. Resolve repeated posts independently within each availability window.", '''from src.data import read_dataset, prepare_records, split_records, fit_cutoffs, describe_splits
-prepared = prepare_records(read_dataset(resolve(config.dataset)))
-splits = split_records(prepared, config)
+    save("03_model_preparation.ipynb", "03 - Target and model preparation", "Inspect the trainer's batch ETL, point-in-time splits, frozen age-band targets and publication-time features.", [
+        ("Set up paths", "Use the shared default experiment configuration.", SETUP, "The experiment reads the raw Parquet files and writes reports under the configured output directory."),
+        ("Select snapshots at the split boundaries", "Training outcomes must be available before May and validation outcomes before June. Resolve repeated posts only after applying the availability limits.", '''from src.data import dataset_files, extract_splits, fit_cutoffs, describe_splits
+splits, etl = extract_splits(dataset_files(resolve(config.dataset)), config)
 cutoffs = fit_cutoffs(splits.train, config.percentile, config.minimum_cohort)
+display(pd.Series(etl))
 display(describe_splits(splits, cutoffs))
 print("Train labels before validation posts:", splits.train["available_time"].max() < splits.validation["create_time_dt"].min())
-print("Validation labels before test posts:", splits.validation["available_time"].max() < splits.test["create_time_dt"].min())''', "The default split yields 229,665 training, 29,633 validation, and 33,237 test posts. All eligible split rows have supported age bands. Many raw posts are excluded because their outcomes became available too late for their designated period; they must not be added back to inflate training size."),
+print("Validation labels before test posts:", splits.validation["available_time"].max() < splits.test["create_time_dt"].min())''', "The default split yields 229,665 training, 29,633 validation and 33,237 test posts with supported age bands. Outcomes for 707,100 records fell outside their availability windows."),
         ("Freeze training-derived age cutoffs", "Create nullable labels using a shared training reference. Unsupported cohorts remain unlabeled.", '''from src.data import label_records
 train_rows = label_records(splits.train, cutoffs).dropna(subset=["viral"])
 validation_rows = label_records(splits.validation, cutoffs).dropna(subset=["viral"])
 test_rows = label_records(splits.test, cutoffs).dropna(subset=["viral"])
 display(cutoffs)
 print("Labeled rows:", len(train_rows), len(validation_rows), len(test_rows))''', "The 95th-percentile rule is fitted once on training. Validation/test prevalence is allowed to differ from 5%; recalculating their percentiles would change the evaluation question using held-out outcomes."),
-        ("Build content and metadata feature matrices", "Use the shared content feature builder and compare the columns consumed by the selected content model with the original metadata baselines. Preprocessing is learned later on training only.", '''from src.features import build_content_features, build_features, CONTENT_FEATURES, FEATURES, RAW_FEATURES
-X_train, X_validation, X_test = [build_content_features(rows) for rows in [train_rows, validation_rows, test_rows]]
+        ("Build content and metadata feature matrices", "Use the published bundle's feature builder. Inspect the columns and alignment before fitting preprocessing.", '''from src.features import RAW_FEATURES
+from src.model import load_bundle
+bundle = load_bundle(resolve(config.model))
+X_train, X_validation, X_test = [bundle.transform_input(rows) for rows in [train_rows, validation_rows, test_rows]]
 y_train, y_validation, y_test = [rows["viral"].astype(int) for rows in [train_rows, validation_rows, test_rows]]
 print("Shared serving frame shapes:", X_train.shape, X_validation.shape, X_test.shape)
 print("Aligned train indexes:", X_train.index.equals(y_train.index))
-display(X_train[CONTENT_FEATURES].head())
 print("Publication-time raw allowlist:", RAW_FEATURES)
-print("Selected content model columns:", CONTENT_FEATURES)
-print("Metadata baseline columns:", FEATURES)
-print("Metadata-only training shape:", build_features(train_rows).shape)''', "The serving frames have identical columns and aligned rows. The current combined model consumes caption/hashtag text plus nine numeric and three categorical features; it omits month, hour, and weekday. Original metadata baselines use 17 engineered columns. TF-IDF vocabulary, imputation, scaling, and categories are fitted on training alone in notebook 04."),
+display(X_train[bundle.metadata["engineered_features"]].dtypes.rename("Feature type"))''', "The ensemble uses caption and hashtag representations, including a normalized story and hashtag split, plus metadata. TF-IDF vocabularies, imputation, scaling and categories are learned only on training records."),
         ("Verify that observed outcomes cannot change features", "Change recorded outcomes on a small copy and assert that the publication-time content features remain identical.", '''from src.data import OUTCOMES
 sample = train_rows.head(10).copy()
-original_features = build_content_features(sample)
+original_features = bundle.transform_input(sample)
 sample[OUTCOMES] = 999999999
-pd.testing.assert_frame_equal(original_features, build_content_features(sample))
+pd.testing.assert_frame_equal(original_features, bundle.transform_input(sample))
 print("PASS: changing views, likes, comments, shares, and saves leaves all prediction features unchanged")''', "The predictor reads only the publication-time allowlist. Observed outcomes, snapshot-age context, raw identifiers, creator badges, internal platform scores, and post-publication settings cannot enter through this builder. Outcome counts remain available separately for target construction and descriptive creator comparisons."),
     ])
     save("04_model_training.ipynb", "04 - Train, calibrate, and select", "Compare candidates using training records and separate May calibration and selection subsets. The June research holdout was examined in earlier work and is reported without using it to choose this upgrade.", [
@@ -146,7 +145,8 @@ print("Run ID:", report["run_id"])
 print("Selected:", report["selected_model"])
 print("Fitted records:", report["fitted_rows"])
 print("Dataset SHA256:", report["dataset_sha256"])
-display(pd.DataFrame(report["comparison"]).drop(columns="confusion_matrix"))''', "Eight candidates are compared: prevalence, metadata logistic regression, random forest, histogram gradient boosting, caption-only TF-IDF logistic regression, and three caption-plus-metadata logistic settings. Run 0e302fb1763f selects the combined model with C=0.3: later-May average precision is 0.151 versus 0.102 for random forest. Caption and hashtag vocabulary is learned from training alone; combined candidates omit month, hour, and weekday. The improvement is in historical ranking, not guaranteed reach."),
+display(pd.DataFrame(report["comparison"]).drop(columns="confusion_matrix").sort_values("average_precision", ascending=False))
+display(pd.Series({key: value for key, value in report.get("promotion", {}).items() if key != "incumbent_selection"}))''', "Run 9fa94beae61a selected a blend of the previous word model, an enriched text and metadata model, and a random forest. Later-May average precision moved from 0.15118 to 0.15423. The paired creator-bootstrap interval crosses zero."),
         ("Review calibration and decision rules", "Validation is split into separate earlier calibration and later selection subsets. Fit a sigmoid calibrator on the first; select the model and F1 decision threshold on the second.", '''print("Calibration rows:", report["validation_calibration_rows"])
 print("Selection rows:", report["validation_selection_rows"])
 print("Validation-selected decision threshold:", report["decision_threshold"])
@@ -168,24 +168,30 @@ display(pd.Series(report["validation_probability_quantiles"], name="May selectio
     ])
     save("05_model_evaluation.ipynb", "05 - Historical temporal evaluation", "Inspect the saved June research holdout after validation selection. June was examined before this upgrade, so these results are a reused research check. A new future sample is needed for independent validation.", [
         ("Set up paths and load saved evidence", "Read the selected artifact's metadata; do not fit or select models in this notebook.", SETUP + '\nfrom src.model import load_bundle\nreport = load_bundle(resolve(config.model)).metadata\nprint("Run ID:", report["run_id"])\nprint(report["evaluation_status"])', "The report is attached to the exact model artifact, with run ID and dataset hash. Candidate choice, sigmoid calibration, and the decision threshold use May validation only. Historical June estimates remain conditional on the sampled dataset and its observation process; they are not a fresh independent test."),
-        ("Compare research holdout metrics with the prevalence baseline", "Average precision measures rare-class ranking; Brier score and log loss assess probability quality. Precision and recall use the frozen May validation threshold.", '''display(pd.DataFrame({"selected_model": report["test_metrics"], "prevalence_baseline": report["test_prevalence_baseline"]}))''', "Run 0e302fb1763f achieves average precision 0.176 on 33,237 June posts with 0.087 positive prevalence; ROC-AUC is 0.647 and Brier score is 0.078. The prior random forest scored 0.115 average precision. At the validation-selected threshold, precision is 0.247 and recall is 0.145, so most high-reach posts are still missed. This supports a limited historical signal, not highly accurate virality or future-view prediction."),
+        ("Compare research holdout metrics with the prevalence baseline", "Average precision measures rare-class ranking. Brier score and log loss assess probability quality. Precision and recall use the frozen May threshold.", '''display(pd.DataFrame({"selected_model": report["test_metrics"], "prevalence_baseline": report["test_prevalence_baseline"]}))''', "Run 9fa94beae61a achieves average precision 0.17993 on 33,237 June posts versus 0.17646 for the previous model. ROC AUC is 0.65508 and the Brier score is 0.07782. At the selected threshold, precision is 30.0% and recall is 10.9%."),
         ("Plot precision-recall and calibration", "Use the already saved test predictions to visualize ranking and reliability without changing the model.", '''from sklearn.metrics import PrecisionRecallDisplay
 predictions = pd.read_csv(RUN_DIR / "test_predictions.csv")
-calibration = pd.read_csv(RUN_DIR / "calibration.csv")
+from src.evaluation import reliability_bins
+calibration = pd.DataFrame(reliability_bins(predictions["viral"], predictions["probability"]))
 fig, axes = plt.subplots(1, 2, figsize=(12, 4))
 PrecisionRecallDisplay.from_predictions(predictions["viral"], predictions["probability"], ax=axes[0])
 axes[0].axhline(predictions["viral"].mean(), linestyle="--", color="#999999", label="Prevalence")
 axes[0].legend()
-axes[1].plot(calibration["mean_probability"], calibration["observed_rate"], marker="o", color="#146450")
-axes[1].plot([0, 1], [0, 1], linestyle="--", color="#999999")
-axes[1].set(xlabel="Mean predicted probability", ylabel="Observed positive rate", title="Reused June research calibration")
+lower, upper = zip(*calibration["observed_interval_95"])
+observed = calibration["observed"]
+limit = min(1, 1.10 * max(max(upper), calibration["predicted"].max()))
+axes[1].errorbar(calibration["predicted"], observed, yerr=[observed - lower, upper - observed],
+                 fmt="o-", color="#146450", capsize=3)
+axes[1].plot([0, limit], [0, limit], linestyle="--", color="#999999")
+axes[1].set(xlim=(0, limit), ylim=(0, limit), xlabel="Mean predicted probability",
+            ylabel="Observed positive rate", title="Reused June research calibration")
 fig.tight_layout()
 fig.savefig(FIGURE_DIR / "test_evaluation.png", dpi=120)
 plt.show()
 display(calibration)''', "A curve above positive prevalence shows ranking information, but a small gain has limited decision value. Calibration must be judged with bin counts; a sigmoid fit on May data does not guarantee reliable probabilities after later distribution shift."),
         ("Inspect subgroups and errors", "Report new-creator and age-band results with sample sizes. Read error examples without reselecting the model.", '''subgroups = pd.read_csv(RUN_DIR / "subgroups.csv")
 display(subgroups.loc[subgroups["field"].isin(["new_creator", "age_band"])])
-display(pd.read_csv(RUN_DIR / "errors.csv").head(15))
+display(pd.read_csv(RUN_DIR / "errors.csv").drop(columns="id").head(15))
 print("New-creator test posts:", report["new_creator_test_rows"])
 display(pd.Series(report["limitations"]))''', "Single-class or sparse groups cannot support all ranking metrics. New-creator performance is a subgroup diagnostic, not a wholly creator-disjoint training design. The model has no validated Philippine or 2026 holdout, and its scores must not be sold as guaranteed future reach."),
     ])

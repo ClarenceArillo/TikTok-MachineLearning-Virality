@@ -30,16 +30,15 @@ from src.http_limits import RequestLimitsMiddleware
 from src.inference import benchmark_snapshot, predict_metadata
 from src.identity import IdentityError, IdentityProvider, IdentitySettings, IdentityStore
 from src.media import GeminiReviewer, probe_video
-from src.model import load_bundle
-from src.schemas import BenchmarkInput, LinkInput, PredictionInput, PublicationContext
+from src.model import ProbabilityBlend, load_bundle
+from src.schemas import BenchmarkInput, LinkInput, Market, PredictionInput, PublicationContext, validate_snapshot_history
 from src.settings import MediaSettings
 from src.security import SecuritySettings
 from src.security_state import SecurityStore, review_key
 from src.tiktok import TikTokInspector, validate_tiktok_url
 from src.strategies import COMMERCE_GOALS, strategy_pack, dataset_registry
-from src.trends import TrendService, stable_review_analytics
+from src.trends import TrendHub, stable_review_analytics
 from src.schemas import CreatorGoal, PerformanceInput, CommerceAnalysisInput
-from src.commerce import commerce_report
 
 
 def authorize(request: Request, x_api_key: str | None = Header(default=None)):
@@ -79,7 +78,7 @@ def review_principal(principal):
 
 
 def require_model(request: Request):
-    bundle = request.app.state.bundle
+    bundle = getattr(request.app.state, "bundle", None)
     if bundle is None:
         raise HTTPException(status_code=503, detail="Model unavailable. Train or mount a compatible model artifact; see README.")
     return bundle
@@ -88,7 +87,7 @@ def require_model(request: Request):
 class PublicAssets(StaticFiles):
     """Serve browser assets only; do not expose auth-gated HTML through /assets."""
 
-    allowed = frozenset({"app.js", "style.css", "favicon.svg"})
+    allowed = frozenset({"app.js", "analytics.js", "style.css", "favicon.svg"})
 
     async def get_response(self, path, scope):
         if path not in self.allowed:
@@ -116,9 +115,13 @@ def create_app(model_path=None, *, media_settings=None, http_transport=None, gem
         application.state.bundle = None
         try:
             bundle = load_bundle(selected_path)
-            classifier = bundle.pipeline.named_steps.get("model")
-            if hasattr(classifier, "n_jobs"):
-                classifier.n_jobs = 1
+            pipelines = [bundle.pipeline]
+            while pipelines:
+                classifier = pipelines.pop().named_steps.get("model")
+                if isinstance(classifier, ProbabilityBlend):
+                    pipelines.extend(classifier.estimators)
+                elif hasattr(classifier, "n_jobs"):
+                    classifier.n_jobs = 1
             application.state.bundle = bundle
         except Exception as error:
             logging.getLogger(__name__).error("Model load failed (%s); train or mount a compatible artifact", type(error).__name__)
@@ -133,8 +136,11 @@ def create_app(model_path=None, *, media_settings=None, http_transport=None, gem
         ) as client:
             application.state.inspector = TikTokInspector(client, token=settings.tiktok_token)
             async with httpx.AsyncClient(timeout=httpx.Timeout(10, connect=3), follow_redirects=False,
-                                         transport=trend_http_transport, limits=httpx.Limits(max_connections=2)) as trend_client:
-                application.state.trends = TrendService(trend_client)
+                                         transport=trend_http_transport, limits=httpx.Limits(max_connections=4)) as trend_client:
+                application.state.trends = TrendHub(
+                    trend_client, advertiser_id=os.getenv("TIKTOK_DISCOVERY_ADVERTISER_ID", "").strip(),
+                    token=os.getenv("TIKTOK_DISCOVERY_ACCESS_TOKEN", "").strip(),
+                )
                 enabled = os.getenv("TRENDS_ENABLED", "true").lower() == "true"
                 task = asyncio.create_task(application.state.trends.run()) if enabled else None
                 try:
@@ -146,7 +152,7 @@ def create_app(model_path=None, *, media_settings=None, http_transport=None, gem
                         with suppress(asyncio.CancelledError):
                             await task
 
-    application = FastAPI(title="TikTok Reach Lab", version="1.4.0", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+    application = FastAPI(title="TikTok Reach Lab", version="1.5.0", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     application.add_middleware(RequestLimitsMiddleware, upload_bytes=settings.max_upload_bytes, security=security, store=store, identity_store=identity_store, session_cookie_name=identity_config.session_cookie_name)
     application.add_middleware(TrustedHostMiddleware, allowed_hosts=list(security.allowed_hosts), www_redirect=False)
     application.mount("/assets", PublicAssets(directory=ROOT / "web"), name="assets")
@@ -296,38 +302,72 @@ def create_app(model_path=None, *, media_settings=None, http_transport=None, gem
         return strategy_pack(goal, market)
 
     @application.get("/api/trends")
-    def trends(request: Request):
-        return JSONResponse(request.app.state.trends.snapshot(), headers={"Cache-Control": "no-store"})
+    def trends(request: Request, market: Market = "PH"):
+        return JSONResponse(request.app.state.trends.snapshot(market), headers={"Cache-Control": "no-store"})
 
     @application.get("/api/commerce-data")
     def commerce_data():
         return dataset_registry()
 
+    async def published_review(request, include, analytics, inspection, bundle, has_data=True):
+        trends = getattr(request.app.state, "trends", None)
+        if trends is not None:
+            trends.attach(analytics, inspection.get("title", ""))
+        if not include:
+            return {"status": "not_requested", "message": "Your analytics were calculated locally."}
+        unavailable = cloud_unavailable(settings, has_data)
+        if unavailable is not None:
+            return unavailable
+        slots = getattr(request.app.state, "coach_slots", None)
+        if slots is None:
+            return {"status": "busy", "message": "AI interpretation is starting. Your measured analytics are ready."}
+        if slots.locked():
+            return {"status": "busy", "message": "AI interpretation is busy. Your measured analytics remain available."}
+        async with slots:
+            return await run_in_threadpool(durable_snapshot, inspection, analytics, bundle, settings, security, store,
+                                           request.app.state.reviewer, request.state.principal)
+
     @application.post("/api/commerce-report", dependencies=[Depends(authorize)])
-    def analyze_commerce(payload: CommerceAnalysisInput):
-        report, _, _ = commerce_report("published", payload.goal, payload.audience, payload.commerce, payload.commerce_snapshot, payload.video_views)
-        return {"creator_report": {"mode": "published", "source": "analytics", **report}, "provider_called": False}
+    async def analyze_commerce(payload: CommerceAnalysisInput, request: Request):
+        require_coaching_consent(payload)
+        report, analytics = published_analytics(None, None, {}, None, payload.goal, payload.audience, payload.commerce,
+                                               payload.commerce_snapshot, watch=payload.watch, video_views=payload.video_views)
+        review = await published_review(request, payload.include_gemini, analytics,
+                                        {"video_id": "manual-commerce", "title": payload.caption}, None)
+        return {"creator_report": attach_interpretation(report, review, analytics), "ai_interpretation": review,
+                "provider_called": review.get("cache_hit") is False}
 
     @application.post("/api/predict", dependencies=[Depends(authorize)])
     def predict(payload: PredictionInput, bundle=Depends(require_model)):
         return predict_metadata(payload, bundle)
 
     @application.post("/api/benchmark", dependencies=[Depends(authorize)])
-    def benchmark(payload: PerformanceInput, bundle=Depends(require_model)):
-        try:
-            comparison = benchmark_snapshot(payload, bundle)
-            report, _ = published_analytics(payload, comparison, {}, bundle, payload.goal, payload.audience, payload.commerce, payload.commerce_snapshot)
-            return {**comparison, "creator_report": report}
-        except ValueError as error:
-            if payload.goal in COMMERCE_GOALS:
-                report, _ = published_analytics(payload, None, {}, bundle, payload.goal, payload.audience, payload.commerce, payload.commerce_snapshot)
-                return {"views": payload.views, "benchmark_status": "unsupported", "benchmark_warning": str(error), "creator_report": report}
-            raise HTTPException(status_code=422, detail=str(error)) from error
+    async def benchmark(payload: PerformanceInput, request: Request):
+        require_coaching_consent(payload)
+        bundle = getattr(request.app.state, "bundle", None)
+        needs_benchmark = payload.goal not in COMMERCE_GOALS and not (payload.prior_snapshots or payload.watch)
+        if bundle is None and needs_benchmark:
+            require_model(request)
+        comparison = None
+        warning = "The historical reference model is unavailable."
+        if bundle is not None:
+            try:
+                comparison = benchmark_snapshot(payload, bundle)
+            except ValueError as error:
+                if needs_benchmark:
+                    raise HTTPException(status_code=422, detail=str(error)) from error
+                warning = str(error)
+        report, analytics = published_analytics(payload, comparison, {}, bundle, payload.goal, payload.audience, payload.commerce,
+                                               payload.commerce_snapshot, market=payload.market,
+                                               prior_snapshots=payload.prior_snapshots, watch=payload.watch)
+        review = await published_review(request, payload.include_gemini, analytics,
+                                        {"video_id": "manual-performance", "title": payload.caption}, bundle)
+        comparison = comparison or {"views": payload.views, "benchmark_status": "unsupported", "benchmark_warning": warning}
+        return {**comparison, "creator_report": attach_interpretation(report, review, analytics), "ai_interpretation": review}
 
     @application.post("/api/inspect-link", dependencies=[Depends(authorize)])
     async def inspect_link(payload: LinkInput, request: Request):
-        if payload.include_gemini and not payload.consent:
-            raise HTTPException(status_code=422, detail="Consent is required before sending caption and performance analytics to Google Gemini")
+        require_coaching_consent(payload)
         try:
             validate_tiktok_url(payload.url)
         except ValueError as error:
@@ -351,6 +391,10 @@ def create_app(model_path=None, *, media_settings=None, http_transport=None, gem
                 snapshot = BenchmarkInput(age_days=inspection["age_days"], **inspection["counts"])
             except ValidationError:
                 inspection["warnings"].append("The available counts/age are outside the supported comparison range.")
+        try:
+            validate_snapshot_history(payload.prior_snapshots, snapshot)
+        except ValueError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
         comparison = None
         bundle = request.app.state.bundle
         if snapshot is not None and bundle is not None:
@@ -360,18 +404,12 @@ def create_app(model_path=None, *, media_settings=None, http_transport=None, gem
                 inspection["warnings"].append(str(error))
         elif snapshot is not None:
             inspection["warnings"].append("The reference model is unavailable; no benchmark was calculated.")
-        report, analytics = published_analytics(snapshot, comparison, {**inspection, "snapshot_source": snapshot_source}, bundle, payload.goal, payload.audience, payload.commerce, payload.commerce_snapshot)
-        request.app.state.trends.attach(analytics)
-        review = {"status": "not_requested", "message": "Gemini interpretation was not requested. These analytics were calculated locally."}
-        if payload.include_gemini:
-            review = cloud_unavailable(settings, snapshot is not None)
-            if review is None:
-                slots = request.app.state.coach_slots
-                if slots.locked():
-                    review = {"status": "busy", "message": "AI interpretation is busy. Your measured analytics remain available."}
-                else:
-                    async with slots:
-                        review = await run_in_threadpool(durable_snapshot, inspection, analytics, bundle, settings, security, store, request.app.state.reviewer, request.state.principal)
+        report, analytics = published_analytics(snapshot, comparison, {**inspection, "snapshot_source": snapshot_source}, bundle,
+                                               payload.goal, payload.audience, payload.commerce, payload.commerce_snapshot,
+                                               market=payload.market, prior_snapshots=payload.prior_snapshots, watch=payload.watch)
+        review = await published_review(request, payload.include_gemini, analytics,
+                                        {**inspection, "title": payload.caption or inspection.get("title") or ""},
+                                        bundle, snapshot is not None)
         return {
             "status": "complete" if comparison is not None else "needs_snapshot" if snapshot is None else "benchmark_unavailable",
             "inspection": inspection, "comparison": comparison, "snapshot_source": snapshot_source,
@@ -419,7 +457,10 @@ def create_app(model_path=None, *, media_settings=None, http_transport=None, gem
                 payload = PredictionInput(duration=media["duration"], **publication.model_dump())
                 prediction = await run_in_threadpool(predict_metadata, payload, bundle)
                 report, analytics = draft_analytics(media, publication, prediction, bundle)
-                request.app.state.trends.attach(analytics)
+                if publication.trend_id:
+                    analytics["selected_trend"] = publication.trend_id
+                trend_subject = " ".join([publication.caption, *publication.challenges])[:15000]
+                request.app.state.trends.attach(analytics, trend_subject, publication.trend_id)
                 review = {"status": "not_requested", "message": "Gemini review was not requested. This video was analyzed locally."}
                 if review_flag == "true":
                     review = cloud_unavailable(settings)
@@ -439,6 +480,11 @@ def create_app(model_path=None, *, media_settings=None, http_transport=None, gem
                 }
 
     return application
+
+
+def require_coaching_consent(payload):
+    if payload.include_gemini and not payload.consent:
+        raise HTTPException(status_code=422, detail="Consent is required before sending caption and performance analytics to Google Gemini")
 
 
 def cloud_unavailable(settings, has_snapshot=True):

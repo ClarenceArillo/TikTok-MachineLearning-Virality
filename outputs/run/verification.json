@@ -1,11 +1,12 @@
 {
-  "run_id": "0e302fb1763f",
+  "run_id": "9fa94beae61a",
   "artifact_checksum": "passed",
   "real_model_api_examples": "passed",
-  "api_target": "in-process FastAPI app",
+  "api_target": "http://127.0.0.1:8765",
   "real_video_upload": "passed",
   "link_snapshot_comparison": "passed",
   "creator_reports": "passed: bounded metrics, prioritized actions, and one next experiment for drafts and published snapshots",
+  "statistical_analytics": "passed: saved calibration statistics, repeated view counts, and the growth scenario",
   "live_gemini_request": "not requested; configure credentials and explicitly opt in to review",
   "notebooks": [
     {
